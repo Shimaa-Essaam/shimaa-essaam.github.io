@@ -84,3 +84,5 @@ The export needs Microsoft Word on Windows. Keep the CV to facts that also appea
 Pushing to `main` runs `.github/workflows/pages.yml`. GitHub Actions installs dependencies, checks the source, builds the static website, and deploys `out/` to GitHub Pages. In repository Settings → Pages, the publishing source is **GitHub Actions**.
 
 Generated files (`out/`, `.next/`, `node_modules/` and `next-env.d.ts`), private environment files, raw working materials (`Data/`) and local notes (`private/`) are excluded from version control. Only the source code, the editable CV and prepared public assets belong in this repository.
+
+The workflow uses Node.js 22 for the build. Its actions (`checkout@v7`, `setup-node@v7`, `upload-pages-artifact@v5`, `deploy-pages@v5`) run on the Node.js 24 Actions runtime; check their release notes before raising a major version.
