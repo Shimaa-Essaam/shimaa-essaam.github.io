@@ -8,16 +8,18 @@ A new Facebook post usually becomes one more design inside an existing series.
 
 Use [Zero to One](../src/lib/agencies.ts) as the reference. Keep one Work project per agency, under the existing social copy filter (internal key `design`). Add the agency page in `brandPages`, a square cover, and an `agency` entry in `projects`. Follow the existing field formatting for the social card generator. Its Work card and social card both use the first published preview of the first three brands, with the agency mark.
 
-- Check the public post, page name and author ID. Deduplicate by Facebook `id` and `story_fbid`, ignoring tracking parameters. Keep the publication URL, original caption including emoji and line breaks, ISO date, language, local preview and descriptive alt text in both languages. Interface text is translated. The caption stays in its original language.
+- Check the public post, page name and author ID. For `/<page-id>/posts/<post-id>/` links, verify the page ID and compare the post ID with `story_fbid` on query-based links. Ignore tracking parameters. Keep the publication URL, original caption including emoji and line breaks, ISO date, language, local preview and descriptive alt text in both languages. Interface text is translated. The caption stays in its original language.
 - Group posts under the verified brand in reading order. Provide the display name, short node label, decorative tint, page and local logo. Use `otherAccounts` for confirmed accounts without samples. A logo is optional there. Never associate a post by list order.
 - For this caption reader only, public post previews are context for the writing. Store optimized local WebP copies under `public/images/<agency>/` without altering the artwork. Never depend on expiring CDN links. Use original exports for the existing galleries as described below. Credit Shimaa for copy, not graphic design.
 - Run the checks in section 6. Test brand buttons, post selection, keyboard operation, original links, both directions, mobile, desktop and reduced motion. Regenerate social cards using section 7.
 
 ### Zero to One source notes (December 2026)
 
-Eight submitted links gave seven posts. Entries 3 and 4 have identical publication IDs. The author of 3/4, 6 and 5 is صيدلية دكتورة / نورهان حلمي (December 1, 2 and 3 respectively), an additional account identified from the posts. Entries 1, 2, 7 and 8 match Craffle, دكتورة اللحمة د.ورد عيسى, Lumira Clinic and Fit & Lift - طوخ. Full captions and dates were checked in the public post views, including two truncated metadata descriptions.
+The first eight submitted links gave seven posts. Entries 3 and 4 have identical publication IDs. The author of 3/4, 6 and 5 is صيدلية دكتورة / نورهان حلمي (December 1, 2 and 3 respectively), an additional account identified from the posts. Entries 1, 2, 7 and 8 match Craffle, دكتورة اللحمة د.ورد عيسى, Lumira Clinic and Fit & Lift - طوخ. Full captions and dates were checked in the public post views, including two truncated metadata descriptions.
 
-No individual posts were supplied for كشري هند فرع فاقوس, FIT & LIFT GYM Quwaysna or I-Swim Academy. The owner confirmed the I-Swim Academy page name and link and supplied its official logo. The unchanged 168 × 168 PNG is stored locally in `Data/i-swim-academy-logo.png`. The website uses the 160 × 160 transparent WebP at `public/images/zero-to-one/i-swim.webp`. These account links open Facebook pages directly and never select a sample or increment the counters.
+[I-Swim Academy’s first competition post](https://www.facebook.com/100063707783155/posts/1840649521401956/) was published on 12 December 2026. The full Arabic caption has five numbered points and two closing lines after the advice to parents. The metadata preview cuts off at point four. Use the full post when checking the text. The published image is stored as `first-race.webp`. The existing `i-swim.webp` comes from the owner-supplied `Data/i-swim-academy-logo.png`.
+
+The nine links now represent eight publications across six selectable brands. كشري هند فرع فاقوس and FIT & LIFT GYM Quwaysna remain page links only. They do not increment the counters.
 
 ## 1. Look at the new files
 

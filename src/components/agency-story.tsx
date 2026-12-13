@@ -18,7 +18,7 @@ const open = <ArrowUpRight size={16} aria-hidden="true" />;
 
 // Keep the targets still when selection changes. Only the ink trace moves.
 function point(index: number, count: number) {
-  const angle = (index / count - 0.15) * Math.PI * 2;
+  const angle = (index / count - 0.25) * Math.PI * 2;
   return {
     x: +(48 + 37 * Math.cos(angle)).toFixed(3),
     y: +(46 + 37 * Math.sin(angle)).toFixed(3),
@@ -34,10 +34,11 @@ function Branches({ count, selected }: { count: number; selected: number }) {
         <circle cx="48" cy="46" r="37" />
         <circle cx="48" cy="46" r="31" strokeDasharray="1 5" />
         {points.map((p, i) => <path key={i} d={`M48 46 L${p.x} ${p.y}`} />)}
-        <path key={selected} className={styles.trace}
+        <path key={selected} className={`${styles.trace} ${styles.connector}`}
           d={`M48 46 L${x} ${y} A37 37 0 0 ${y < 46 ? 1 : 0} 84.33 39 H100`} />
+        <path key={`spoke-${selected}`} className={`${styles.trace} ${styles.spoke}`} d={`M48 46 L${x} ${y}`} />
         <g fill="currentColor" stroke="none">
-          <circle cx="84.33" cy="39" r=".9" />
+          <circle className={styles.connector} cx="84.33" cy="39" r=".9" />
           <circle cx="48" cy="15" r=".8" />
           <path d="M13 18 Q13 22 17 22 Q13 22 13 26 Q13 22 9 22 Q13 22 13 18 M77 76 Q77 79 80 79 Q77 79 77 82 Q77 79 74 79 Q77 79 77 76" />
         </g>

@@ -59,8 +59,10 @@ export function validateContent() {
           if (!post.caption.trim() || !post.alt.en || !post.alt.ar || !Number.isFinite(Date.parse(post.date))) {
             problems.push(`${brand.name}: incomplete publication ${post.source}`);
           }
-          const params = URL.canParse(post.source) ? new URL(post.source).searchParams : undefined;
-          if (!facebook.test(post.source) || !params?.get('id') || !params.get('story_fbid')) problems.push(`${brand.name}: invalid publication URL`);
+          const url = URL.canParse(post.source) ? new URL(post.source) : undefined;
+          const permalink = url && /^\/\d+\/posts\/\d+\/?$/.test(url.pathname);
+          const story = url?.searchParams.get('id') && url.searchParams.get('story_fbid');
+          if (!facebook.test(post.source) || !(permalink || story)) problems.push(`${brand.name}: invalid publication URL`);
           else checkSource(post.source, brand.name);
           checkSample(post.preview);
         }

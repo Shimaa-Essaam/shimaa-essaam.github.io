@@ -85,9 +85,19 @@ export const zeroToOne: Agency = {
         },
       ],
     },
+    { name: 'I-Swim Academy', short: 'I-Swim', tint: '#3389cb', page: 'https://www.facebook.com/banhaswimacademy', logo: '/images/zero-to-one/i-swim.webp',
+      posts: [
+        {
+          date: '2026-12-12', language: 'ar',
+          source: 'https://www.facebook.com/100063707783155/posts/1840649521401956/',
+          preview: '/images/zero-to-one/first-race.webp',
+          alt: { en: 'A coach comforts a young swimmer beside a pool where glowing steps lead to a trophy.', ar: 'مدرب يواسي سبّاحًا صغيرًا بجوار حمام السباحة، ودرجات مضيئة تنتهي بكأس البطولة.' },
+          caption: "ابنك رجع من أول بطولة من غير ميدالية؟ 🏅\nقبل ما تحسسه إنه خسر، فكره إنه كسب حاجات كتير من التجربة دي:\n1️⃣ اكتسب خبرة في المنافسة.\n2️⃣ عرف مستواه الحقيقي.\n3️⃣ اكتشف نقاط محتاج يشتغل عليها.\n4️⃣ اتعلم يتعامل مع الضغط والتحدي.\n5️⃣ بقى عنده هدف جديد يسعى له\nوافتكر إن دورك مش إنك تخليه يكسب كل سباق، لكن تساعده يتعلم من كل تجربة.\nلأن البطل مش اللي عمره ما بيخسر… البطل اللي بيتعلم ويرجع أقوى💙\nفي i Swim… كل سباق بيعلّمنا حاجة جديدة👌",
+        },
+      ],
+    },
   ],
   otherAccounts: [
-    { name: 'I-Swim Academy', page: 'https://www.facebook.com/banhaswimacademy', logo: '/images/zero-to-one/i-swim.webp' },
     { name: 'كشري هند فرع فاقوس', page: 'https://www.facebook.com/koshry.hend', logo: '/images/zero-to-one/hend.webp' },
     { name: 'FIT & LIFT GYM Quwaysna', page: 'https://www.facebook.com/profile.php?id=100090471411581', logo: '/images/zero-to-one/fit.webp' },
   ],

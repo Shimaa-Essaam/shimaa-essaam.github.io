@@ -27,7 +27,7 @@
 .orbit { position: absolute; inset: 0; z-index: -1; }
 .orbit path, .orbit circle, .fan path { vector-effect: non-scaling-stroke; }
 .orbit:dir(rtl), .fan:dir(rtl) { transform: scaleX(-1); }
-.fan { display: none; }
+.fan, .spoke { display: none; }
 .trace { stroke: var(--ink); stroke-width: 2; animation: draw .75s var(--ease); }
 @keyframes draw { from { stroke-dasharray: 1700; stroke-dashoffset: 1700; } to { stroke-dasharray: 1700; stroke-dashoffset: 0; } }
 .root, .nodes button { position: absolute; translate: -50% -50%; }
@@ -120,7 +120,7 @@
 .accounts::before {
   content: '';
   position: absolute;
-  inset-inline: 16.66%;
+  inset-inline: 25%;
   top: calc(var(--size) / 2);
   border-top: 1px solid var(--thread);
   z-index: -1;
@@ -191,6 +191,9 @@
   .header { display: block; }
   .header > p { max-width: none; margin-top: 10px; font-size: var(--fs-body); }
   .spread { display: block; padding-block: 4px 36px; }
+  .paper::before { transform: rotate(-1deg); }
+}
+@media (min-width: 561px) and (max-width: 1000px) {
   .map { margin-block: 0; display: flex; flex-direction: column; align-items: center; aspect-ratio: auto; background: none; }
   .root, .nodes button { position: relative; inset: auto !important; translate: none !important; }
   .root { width: 116px; margin-block: 6px; }
@@ -204,7 +207,6 @@
   .nodes button[aria-pressed=true]::after { content:''; position: absolute; bottom: 0; height: 32px; width: 2px; background: var(--ink); }
   .nodes button[aria-pressed=true] .badge { scale: 1; box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
   .paper { scroll-margin-top: 170px; }
-  .paper::before { transform: rotate(-1deg); }
   .nodes button[aria-pressed=true] bdi { flex: 1; display: grid; place-items: center; border-radius: 12px; }
 }
 @media (max-width: 640px) {
@@ -212,7 +214,7 @@
   .story :global(.back-link) { margin-bottom: 6px; }
   .header > p { font-size: var(--fs-small); }
   .nodes bdi { font-size: var(--fs-label); padding: 4px 2px; line-height: 1.4; }
-  .root { width: 91px; }
+  .root { width: min(29%, 91px); }
   .root svg:first-child { display: none; }
   .root span { width: 97%; }
   .fan { height: 32px; }
@@ -227,6 +229,15 @@
   .pager button { width: 44px; height: 44px; }
   .sheet blockquote { margin-top: 8px; }
   .footer { justify-content:center; }
+}
+@media (max-width: 560px) {
+  /* Keep the six labels clear of the central seal on narrow screens. */
+  .map { width: min(100%, 380px); margin: 40px auto 52px; }
+  .connector { display: none; }
+  .spoke { display: block; }
+  .nodes bdi { top: calc(100% + 9px); max-width: 185%; padding: 2px 4px; }
+  .nodes button:first-child bdi { top: auto; bottom: calc(100% + 9px); }
+  .root svg:last-child { width: 21px; height: 21px; }
 }
 @media (max-width: 360px) {
   .pager span { position: absolute; clip-path: inset(50%); }
