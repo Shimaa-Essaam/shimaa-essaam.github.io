@@ -8,7 +8,7 @@ import { ReelTile } from '../media-viewer';
 import { ProjectCard } from '../project-card';
 import { ContactBand, SectionIntro } from '../sections';
 
-const featured = ['spanish-social-content', 'creativo-reels', 'espacio-accounting', 'language-audience-research'];
+const featured = ['zero-to-one', 'creativo-reels', 'spanish-social-content', 'language-audience-research'];
 const featuredReels = ['video-13', 'video-12', 'video-02'];
 
 export function HomePage({ lang }: { lang: Language }) {
@@ -66,16 +66,19 @@ export function HomePage({ lang }: { lang: Language }) {
         </ul>
       </div>
 
-      <section className="container proof" aria-label={t('Clients and published work', 'العملاء والأعمال المنشورة')}>
-        <div className="proof-brands">
-          <span>{t('CURRENTLY CREATING FOR', 'بصنع محتوى حاليًا لـ')}</span>
-          <a href={brandPages['Creativo Languages Institute']} target="_blank" rel="noopener noreferrer">Creativo Languages Institute <ArrowUpRight size={15} aria-hidden="true" /></a>
-          <a href={brandPages.Espacio} target="_blank" rel="noopener noreferrer">Espacio <ArrowUpRight size={15} aria-hidden="true" /></a>
+      <section className="container proof" aria-label={t('Clients and portfolio samples', 'العملاء ونماذج الأعمال')}>
+        <div>
+          <h2 className="eyebrow"><span aria-hidden="true" />{t('Content for', 'صنعت محتوى لـ')}</h2>
+          <div className="proof-brands">
+            <Link href={route(lang, 'work/zero-to-one')}>Zero to One <ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <a href={brandPages['Creativo Languages Institute']} target="_blank" rel="noopener noreferrer">Creativo Languages Institute <ArrowUpRight size={15} aria-hidden="true" /></a>
+            <a href={brandPages.Espacio} target="_blank" rel="noopener noreferrer">Espacio <ArrowUpRight size={15} aria-hidden="true" /></a>
+          </div>
         </div>
         <ul className="proof-counts">
           <li><strong>{workTotals.reels}</strong> {t('short-form videos', 'فيديو قصير')}</li>
-          <li><strong>{workTotals.designs}</strong> {t('social media designs', 'تصميم سوشيال ميديا')}</li>
-          <li><strong>{workTotals.documents}</strong> {t('audience-planning documents', 'ملفات لتخطيط الجمهور')}</li>
+          <li><strong>{workTotals.posts}</strong> {t('social post samples', 'نموذج لمنشورات السوشيال')}</li>
+          <li><strong>{workTotals.documents}</strong> {t('audience planning files', 'ملفات لدراسة الجمهور')}</li>
         </ul>
       </section>
 
@@ -123,7 +126,7 @@ export function HomePage({ lang }: { lang: Language }) {
         <div>
           <p className="eyebrow">{t('THE PERSON BEHIND THE WORK', 'مين وراء الشغل؟')}</p>
           <h2 id="about-teaser-title">{t('Curious by nature.', 'فضول بيولّد أفكار.')}<br /><em>{t('Creative by choice.', 'وإبداع بيحوّلها لمحتوى.')}</em></h2>
-          <p>{t('I’m a content creator based in Egypt, working across scripts, social visuals, and short-form video. I enjoy finding a simple, relatable way to tell a brand’s story.', 'أنا صانعة محتوى من مصر، بشتغل على السكريبتات وتصميمات السوشيال والفيديوهات القصيرة. بحب ألاقي طريقة بسيطة وقريبة أحكي بيها قصة كل براند.')}</p>
+          <p>{t('I’m a content creator based in Egypt, working across scripts, social copy, and short-form video. I enjoy finding a simple, relatable way to tell a brand’s story.', 'أنا صانعة محتوى من مصر، بشتغل على السكريبتات ومحتوى السوشيال والفيديوهات القصيرة. بحب ألاقي طريقة بسيطة وقريبة أحكي بيها قصة كل براند.')}</p>
           <div className="teaser-actions">
             <Link href={route(lang, 'about')} className="text-link">{t('A little about me', 'اعرفني أكتر')}<ArrowUpRight size={18} aria-hidden="true" /></Link>
             <a href={asset('/documents/Shimaa-Essam-CV.pdf')} download className="text-link">{t('Download my CV', 'تحميل السيرة الذاتية')}<ArrowUpRight size={18} aria-hidden="true" /></a>

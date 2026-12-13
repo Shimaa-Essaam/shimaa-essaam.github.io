@@ -9,7 +9,7 @@ import { asset, pick } from '@/lib/site';
 import { VideoPlayer } from './video-player';
 
 /** One frame the lightbox can show: a design, or one slide of a carousel design. */
-type Slide = { id: string; alt: string; caption: string; source?: string };
+type Slide = { id: string; preview?: string; alt: string; caption: string; source?: string };
 type Media = { kind: 'video'; id: string } | { kind: 'image'; slides: Slide[]; index: number };
 const MediaContext = createContext<(media: Media) => void>(() => {});
 
@@ -100,6 +100,7 @@ export function MediaProvider({ lang, children }: { lang: Language; children: Re
 
 /** The enlarged design: phones get the 1254 px copy, large screens the full-resolution original. */
 function LightboxImage({ slide }: { slide: Slide }) {
+  if (slide.preview) return <img src={asset(slide.preview)} alt={slide.alt} width={600} height={750} />;
   const image = designImage(slide.id);
   return (
     <img
@@ -110,6 +111,12 @@ function LightboxImage({ slide }: { slide: Slide }) {
       alt={slide.alt}
     />
   );
+}
+
+export function useArtworkPreview() {
+  const open = useContext(MediaContext);
+  return (preview: string, alt: string, source: string) =>
+    open({ kind: 'image', index: 0, slides: [{ id: preview, preview, alt, caption: alt, source }] });
 }
 
 export function ReelTile({ id, lang, eager = false }: { id: string; lang: Language; eager?: boolean }) {

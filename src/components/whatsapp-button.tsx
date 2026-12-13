@@ -9,7 +9,7 @@ export function WhatsAppButton({ lang }: { lang: Language }) {
       target="_blank"
       rel="noopener noreferrer"
       className="floating-whatsapp"
-      aria-label={pick(lang, 'Chat with Shimaa on WhatsApp', 'تواصل مع شيماء على واتساب')}
+      aria-label={pick(lang, 'Let’s talk on WhatsApp', 'نتكلم؟ تواصل مع شيماء على واتساب')}
     >
       <MessageCircle size={24} aria-hidden="true" />
       <span aria-hidden="true">{pick(lang, 'Let’s talk', 'نتكلم؟')}</span>

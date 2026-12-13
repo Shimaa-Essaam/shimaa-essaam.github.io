@@ -5,3 +5,8 @@ Data/
 .env*
 *.tsbuildinfo
 .DS_Store
+
+# Private review notes and local reports
+Last updates.txt
+docs/CLAUDE_HANDOFF.md
+scripts/quality-report.json

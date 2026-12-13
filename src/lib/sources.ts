@@ -4,6 +4,7 @@ import { pair } from './content';
 // remains unset until the original media can be compared or the user confirms it.
 export const brandPages:Record<string,string>={
  'Creativo Languages Institute':'https://www.facebook.com/koraasarcasm',
+ 'Zero to One':'https://www.facebook.com/Zerotoone.eg',
  'Espacio':'https://www.facebook.com/profile.php?id=61583715065888',
 };
 export const publishedSources=[

@@ -8,6 +8,8 @@ description: Add new designs, carousels, reels or Facebook posts to the Shimaa E
 Follow `docs/adding-work.md` step by step. It is the source of truth; this skill only adds the rules that
 are easy to forget.
 
+For agency caption work follow **Agency work and published captions** in that guide. Keep original writing and published previews separate from the design gallery. The rules below apply to gallery assets and reels.
+
 1. **Look before deciding.** View every new image (contact sheet or Read) and note brand, course
    language, headline and format. Use original exports from `Data/`, never screenshots or Facebook copies.
 2. **Add to an existing series.** A new post is a new entry in a project's `designs` list, not a new

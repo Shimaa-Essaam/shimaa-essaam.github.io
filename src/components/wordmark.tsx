@@ -4,11 +4,12 @@ import { pick, route } from '@/lib/site';
 
 export function Wordmark({ lang }: { lang: Language }) {
   return (
-    <Link href={route(lang)} className="wordmark" aria-label={pick(lang, 'Shimaa Essam home', 'شيماء عصام — الرئيسية')}>
+    <Link href={route(lang)} className="wordmark">
       <span className="monogram" aria-hidden="true">s.</span>
       <span>
         {pick(lang, 'Shimaa Essam', 'شيماء عصام')}
         <small>{pick(lang, 'CONTENT CREATOR', 'صانعة محتوى')}</small>
+        <span className="sr-only">{pick(lang, 'Home', 'الرئيسية')}</span>
       </span>
     </Link>
   );

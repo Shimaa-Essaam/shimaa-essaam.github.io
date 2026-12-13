@@ -4,6 +4,21 @@ New work almost never needs a new section or a new project. The Work page is one
 **series** (a brand × a course, a campaign or a format), and each series page holds its designs or reels.
 A new Facebook post usually becomes one more design inside an existing series.
 
+## Agency work and published captions
+
+Use [Zero to One](../src/lib/agencies.ts) as the reference. Keep one Work project per agency, under the existing social copy filter (internal key `design`). Add the agency page in `brandPages`, a square cover, and an `agency` entry in `projects`. Follow the existing field formatting for the social card generator. Its Work card and social card both use the first published preview of the first three brands, with the agency mark.
+
+- Check the public post, page name and author ID. Deduplicate by Facebook `id` and `story_fbid`, ignoring tracking parameters. Keep the publication URL, original caption including emoji and line breaks, ISO date, language, local preview and descriptive alt text in both languages. Interface text is translated. The caption stays in its original language.
+- Group posts under the verified brand in reading order. Provide the display name, short node label, decorative tint, page and local logo. Use `otherAccounts` for confirmed accounts without samples. A logo is optional there. Never associate a post by list order.
+- For this caption reader only, public post previews are context for the writing. Store optimized local WebP copies under `public/images/<agency>/` without altering the artwork. Never depend on expiring CDN links. Use original exports for the existing galleries as described below. Credit Shimaa for copy, not graphic design.
+- Run the checks in section 6. Test brand buttons, post selection, keyboard operation, original links, both directions, mobile, desktop and reduced motion. Regenerate social cards using section 7.
+
+### Zero to One source notes (December 2026)
+
+Eight submitted links gave seven posts. Entries 3 and 4 have identical publication IDs. The author of 3/4, 6 and 5 is صيدلية دكتورة / نورهان حلمي (December 1, 2 and 3 respectively), an additional account identified from the posts. Entries 1, 2, 7 and 8 match Craffle, دكتورة اللحمة د.ورد عيسى, Lumira Clinic and Fit & Lift - طوخ. Full captions and dates were checked in the public post views, including two truncated metadata descriptions.
+
+No individual posts were supplied for كشري هند فرع فاقوس, FIT & LIFT GYM Quwaysna or I-Swim Academy. The owner confirmed the I-Swim Academy page name and link and supplied its official logo. The unchanged 168 × 168 PNG is stored locally in `Data/i-swim-academy-logo.png`. The website uses the 160 × 160 transparent WebP at `public/images/zero-to-one/i-swim.webp`. These account links open Facebook pages directly and never select a sample or increment the counters.
+
 ## 1. Look at the new files
 
 - Open every new file in `Data/` and note what it shows: brand, course language, headline, format.
@@ -60,6 +75,12 @@ In `src/lib/content.ts`, append to the series' `designs` list:
 - A carousel is one entry: `{ id:'image-21', slides:['image-22','image-23'], caption:…, source:… }`.
 - Reel sources go in `matchedSources` in `src/lib/sources.ts`.
 - Do not invent results, metrics or responsibilities.
+
+## How the counters work
+
+The homepage counts distinct samples in `projects` using `workTotals`. A reel counts once per video, a gallery post once per entry (including a multi-slide carousel), an agency post once per source publication, and an audience document once per PDF. Repeated featured placements, old redirect URLs, unmatched Facebook links, accounts without posts and the CV do not add to these totals. A portfolio sample can be backed by a local file without a matched public publication URL.
+
+The build rejects identical sample file contents, duplicate media IDs, repeated source IDs and missing PDFs. Verify edited or re-encoded variants visually as different files may still represent the same piece.
 
 ## 6. Check it
 

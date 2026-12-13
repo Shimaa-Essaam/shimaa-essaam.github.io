@@ -29,7 +29,9 @@ def read_projects():
     for block in re.findall(r"\{ ?slug:'.*?(?=\n \{ ?slug:|\n\];)", source, re.S):
         get = lambda key: re.search(key + r":pair\('((?:[^'\\]|\\.)*)', ?'((?:[^'\\]|\\.)*)'\)", block)
         title, subtitle = get("title"), get("subtitle")
+        agency = re.search(r"agency:(\w+)", block)
         projects.append({
+            "previews": agency_previews(agency.group(1)) if agency else [],
             "slug": re.search(r"slug:'([^']+)'", block).group(1),
             "brand": re.search(r"brand:'([^']+)'", block).group(1),
             "color": re.search(r"color:'([^']+)'", block).group(1),
@@ -38,6 +40,14 @@ def read_projects():
             "subtitle": {"en": subtitle.group(1), "ar": subtitle.group(2)},
         })
     return projects
+
+
+def agency_previews(name: str):
+    """The first published preview of the first three brands, matching the agency's Work card."""
+    source = (ROOT / "src" / "lib" / "agencies.ts").read_text(encoding="utf-8")
+    block = re.search(r"export const " + name + r"\b.*?brands:(.*?)otherAccounts:", source, re.S).group(1)
+    brands = re.split(r"\{ name: ", block)[1:4]
+    return [re.search(r"preview: '([^']+)'", brand).group(1) for brand in brands]
 
 
 def data_uri(path: Path) -> str:
@@ -60,6 +70,14 @@ h1{margin-top:14px;font-family:'DM Serif Display';font-weight:400;font-size:64px
 .art img{max-width:86%;max-height:86%;border-radius:6px;box-shadow:0 18px 40px #0003}
 .art.video{width:276px;height:490px}
 .art.video img{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none}
+.art.agency{width:440px}
+.fan{position:absolute;inset:0;display:grid;place-items:center}
+.fan>img{grid-area:1/1;width:37%;max-width:none;max-height:none;border:5px solid #fffaf6;border-radius:0;box-shadow:0 10px 26px #22152044}
+.fan>img:nth-child(1){transform:translate(-58%,2%) rotate(-11deg)}
+.fan>img:nth-child(2){z-index:1;transform:translateY(-8%)}
+.fan>img:nth-child(3){transform:translate(58%,2%) rotate(11deg)}
+.mark{grid-area:1/1;z-index:2;width:25%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff;border:5px solid #fffaf6;box-shadow:0 10px 26px #22152044;transform:translateY(96%)}
+.fan .mark img{width:100%;max-width:none;max-height:none;border-radius:0;box-shadow:none;transform:scale(1.8)}
 [dir=rtl] body,[dir=rtl] .copy{font-family:'Readex Pro',sans-serif}
 [dir=rtl] h1{font-family:'Alexandria';font-weight:700;letter-spacing:0;line-height:1.3;font-size:58px}
 [dir=rtl] .label{letter-spacing:0;font-size:22px}
@@ -75,16 +93,23 @@ def page(lang: str, body: str) -> str:
 def project_card(project, lang):
     cover = PUBLIC / project["cover"].lstrip("/")
     kind = "video" if cover.suffix == ".jpg" else "design"
+    art = f'<img src="{data_uri(cover)}" alt="">'
+    label = project["brand"]
+    if project["previews"]:
+        # Agency: published posts fanned behind the agency mark; the title already names the agency.
+        kind, label = "agency", {"en": "Social copy", "ar": "كتابة المنشورات"}[lang]
+        posts = "".join(f'<img src="{data_uri(PUBLIC / p.lstrip("/"))}" alt="">' for p in project["previews"])
+        art = f'<div class="fan">{posts}<span class="mark">{art}</span></div>'
     return page(lang, f"""
       <div class="card">
         <div class="copy">
           <div class="mono">s.</div>
-          <p class="label">{html.escape(project['brand'])}</p>
+          <p class="label">{html.escape(label)}</p>
           <h1>{html.escape(project['title'][lang])}</h1>
           <p class="sub">{html.escape(project['subtitle'][lang])}</p>
           <p class="url">shimaa-essaam.github.io</p>
         </div>
-        <div class="art {kind}" style="background:{TINTS.get(project['color'], '#f0eae2')}"><img src="{data_uri(cover)}" alt=""></div>
+        <div class="art {kind}" style="background:{TINTS.get(project['color'], '#f0eae2')}">{art}</div>
       </div>""")
 
 

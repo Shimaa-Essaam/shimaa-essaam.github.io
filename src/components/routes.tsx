@@ -24,7 +24,7 @@ export const workMetadata = (lang: Language) =>
     lang,
     path: 'work',
     title: pick(lang, 'Selected Work', 'الأعمال'),
-    description: pick(lang, 'Scripts, social visuals, videos, and the thinking behind them.', 'سكريبتات وتصميمات وفيديوهات، والتفكير اللي وراهم.'),
+    description: pick(lang, 'Scripts, social copy, videos, and the thinking behind them.', 'سكريبتات ومنشورات وفيديوهات، والتفكير اللي وراهم.'),
   });
 export function WorkRoute({ lang }: { lang: Language }) {
   return <><JsonLd data={structuredData(lang, 'work')} /><WorkPage lang={lang} /></>;
@@ -37,8 +37,8 @@ export const aboutMetadata = (lang: Language) =>
     title: pick(lang, 'About', 'عنّي'),
     description: pick(
       lang,
-      'I’m a content creator based in Banha, Egypt. My work brings together social copy, scripts, visual design, and video editing, with a focus on clear messages and relatable ideas.',
-      'أنا صانعة محتوى من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والتصميم والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.',
+      'I’m a content creator based in Banha, Egypt. My work brings together social copy, scripts, and video editing, with a focus on clear messages and relatable ideas.',
+      'أنا صانعة محتوى من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.',
     ),
   });
 export function AboutRoute({ lang }: { lang: Language }) {

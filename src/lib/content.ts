@@ -1,3 +1,5 @@
+import { zeroToOne, type Agency } from './agencies';
+
 export type Language = 'en' | 'ar';
 export type Bilingual = { en: string; ar: string };
 export const pair = (en: string, ar: string): Bilingual => ({ en, ar });
@@ -14,8 +16,8 @@ export type Testimonial = { quote: Bilingual; name: string; role: Bilingual };
  * leave it out when the post is unknown rather than guessing. A carousel lists its other slides in `slides`.
  */
 export type Design = { id: string; caption: Bilingual; source?: string; slides?: string[] };
-export type Project = {
- slug: string; brand: string; category: Category; title: Bilingual; subtitle: Bilingual; summary: Bilingual; audience: Bilingual; approach: Bilingual; role: Bilingual; cover: string;
+export type Project = ({ agency: Agency } | { agency?: never; audience: Bilingual; approach: Bilingual }) & {
+ slug: string; brand: string; category: Category; title: Bilingual; subtitle: Bilingual; summary: Bilingual; role: Bilingual; cover: string;
  designs?: Design[]; videos?: string[]; documents?: { file: string; label: Bilingual; preview: string }[]; color: string;
  /**
   * PLACEHOLDER — case-study outcome. Leave undefined until there is a real, attributable
@@ -28,7 +30,7 @@ export type Project = {
 };
 export const categories = {
  all: pair('All work', 'كل الأعمال'), video: pair('Videos & scripts', 'الفيديوهات والسكريبتات'),
- design: pair('Social media designs', 'تصميمات السوشيال ميديا'), strategy: pair('Content planning', 'تخطيط المحتوى'),
+ design: pair('Social copy', 'كتابة المنشورات'), strategy: pair('Content planning', 'تخطيط المحتوى'),
 };
 export const videoTitles: Record<string, Bilingual> = {
  'video-14': pair('Starting a language from scratch', 'تعلّم لغة من الصفر'),
@@ -54,6 +56,11 @@ export const videoDetails: Record<string, {label:Bilingual;description:Bilingual
 };
 export const durations: Record<string, string> = { 'video-14':'0:57', 'video-13':'0:12', 'video-12':'0:42', 'video-01':'0:33','video-02':'0:24','video-03':'0:16','video-04':'0:40','video-05':'0:29','video-06':'0:27','video-07':'0:38','video-08':'0:17','video-09':'0:18','video-10':'0:15','video-11':'0:33' };
 export const projects: Project[] = [
+ { slug:'zero-to-one', brand:'Zero to One', category:'design', color:'rose', agency:zeroToOne,
+  title:pair('Zero to One', 'Zero to One'),
+  subtitle:pair('Content Creator · November 2026 – present', 'صانعة محتوى · نوفمبر ٢٠٢٦ حتى الآن'),
+  summary:pair('Facebook captions I wrote for brands at Zero to One, alongside the posts as published.', 'نصوص كتبتها لبراندات في وكالة Zero to One مع صور المنشورات زي ما نزلت على فيسبوك.'),
+  role:pair('Content Creator · November 2026 – present', 'صانعة محتوى · نوفمبر ٢٠٢٦ حتى الآن'), cover:'/images/zero-to-one/agency.webp' },
  { slug:'creativo-reels', brand:'Creativo Languages Institute', category:'video', color:'peach',
   title:pair('Making languages feel closer.', 'اللغات أقرب مما تتخيّل.'),
   subtitle:pair('Language lessons & course promotion', 'شرح اللغات والتعريف بالكورسات'),
@@ -67,7 +74,7 @@ export const projects: Project[] = [
   summary:pair('A collection of Arabic social posts for Spanish learning. Everyday expressions, local references, and playful ideas bring the subject closer to the audience.', 'مجموعة منشورات عربية لتعلّم الإسباني، بتعبيرات يومية وإشارات محلية وأفكار خفيفة تقرّب الموضوع للجمهور.'),
   audience:pair('Arabic-speaking learners exploring Spanish courses, particularly in Tanta.', 'المهتمون بتعلّم الإسباني من الناطقين بالعربية، خصوصًا في طنطا.'),
   approach:pair('Pair a recognizable hook with a clear message. Move between course promotion, useful vocabulary, and posts that invite a response.', 'ربط بداية لافتة برسالة واضحة، والتنويع بين التعريف بالكورس والمفردات المفيدة والمنشورات التي تشجّع التفاعل.'),
-  role:pair('Content ideas · Copywriting · Visual design', 'أفكار المحتوى · الكتابة · التصميم'), cover:'/images/image-09.webp', designs:[
+  role:pair('Content ideas · Copywriting', 'أفكار المحتوى · الكتابة'), cover:'/images/image-09.webp', designs:[
    { id:'image-09', caption:pair('Tanta, the city of Spanish', 'طنطا بقت بلد الإسباني'), source:'https://www.facebook.com/photo/?fbid=1456985116457005&set=a.557295843092608' },
    { id:'image-02', caption:pair('Leave the bread to the baker', 'ادي العيش لخبازه') },
    { id:'image-01', caption:pair('We don’t rely on motivation', 'احنا مبنعتمدش على الحماس'), source:'https://www.facebook.com/photo.php?fbid=1526658582822991' },
@@ -97,20 +104,20 @@ export const projects: Project[] = [
  { slug:'english-course-content',brand:'Creativo Languages Institute',category:'design',color:'peach',
   title:pair('English for everyday life.', 'إنجليزي للحياة اليومية.'),
   subtitle:pair('English course promotional content', 'محتوى تعريفي لكورسات الإنجليزي'),
-  summary:pair('Social visuals that frame English learning around practical situations and a more approachable learning experience.', 'تصميمات اجتماعية تقدّم تعلّم الإنجليزي من خلال المواقف العملية وتجربة تعلّم أقرب للناس.'),
+  summary:pair('Social posts that frame English learning around practical situations and a more approachable learning experience.', 'منشورات تقدّم تعلّم الإنجليزي من خلال المواقف العملية وتجربة تعلّم أقرب للناس.'),
   audience:pair('Arabic-speaking learners looking for practical English courses.', 'المهتمون من الناطقين بالعربية بكورسات إنجليزي عملية.'),
-  approach:pair('Use a direct headline, familiar visual references, and a clear course message within Creativo’s orange and cream visual language.', 'استخدام عنوان مباشر وعناصر بصرية مألوفة ورسالة واضحة، ضمن ألوان كرياتيفو البرتقالية والكريمية.'),
-  role:pair('Copywriting · Visual design', 'كتابة المحتوى · التصميم'),cover:'/images/image-06.webp',designs:[
+  approach:pair('Start with a familiar situation and connect it to a reason to learn English.', 'البداية بموقف مألوف وربطه بسبب عملي لتعلّم الإنجليزي.'),
+  role:pair('Copywriting', 'كتابة المحتوى'),cover:'/images/image-06.webp',designs:[
    { id:'image-06', caption:pair('English without the filler', 'الـEnglish بعيدًا عن الحشو') },
    { id:'image-07', caption:pair('English in Tanta, done differently', 'الـEnglish في طنطا بقى حاجة تانية') },
   ] },
  { slug:'espacio-accounting',brand:'Espacio',category:'design',color:'rose',
   title:pair('Skills beyond the certificate.', 'مهارة تتجاوز الشهادة.'),
-  subtitle:pair('Accounting course promotional visuals', 'تصميمات تعريفية لكورس المحاسبة'),
-  summary:pair('Two promotional directions for an accounting course, highlighting hands-on learning and the connection between study and practical work.', 'اتجاهان بصريان للتعريف بكورس محاسبة، يبرزان التطبيق العملي والربط بين الدراسة والشغل.'),
+  subtitle:pair('Accounting course copy', 'منشورات تعريفية لكورس المحاسبة'),
+  summary:pair('Two promotional directions for an accounting course, highlighting hands-on learning and the connection between study and practical work.', 'فكرتان للتعريف بكورس محاسبة، يبرزان التطبيق العملي والربط بين الدراسة والشغل.'),
   audience:pair('People exploring accounting training and practical career skills.', 'المهتمون بالتدريب في المحاسبة واكتساب مهارات عملية للشغل.'),
-  approach:pair('Lead with the value of practical experience, then use strong typographic hierarchy to make the course message easy to scan.', 'البدء بقيمة الخبرة العملية، ثم ترتيب العناوين والعناصر البصرية لتوصيل رسالة الكورس بسرعة.'),
-  role:pair('Copywriting · Visual design', 'كتابة المحتوى · التصميم'),cover:'/images/image-11.webp',designs:[
+  approach:pair('Open with the practical skills students can gain, then introduce the course.', 'تقديم المهارات العملية اللي هيكتسبها الطالب قبل تفاصيل الكورس.'),
+  role:pair('Copywriting', 'كتابة المحتوى'),cover:'/images/image-11.webp',designs:[
    { id:'image-11', caption:pair('More than a certificate', 'مش مجرد شهادة في إيدك') },
    { id:'image-08', caption:pair('Accounting, the practical way', 'كورس المحاسبة بأسلوب عملي') },
   ] },
@@ -126,11 +133,11 @@ export const projects: Project[] = [
    {file:'spanish-buyer-personas.pdf',label:pair('Spanish course personas','جمهور كورسات الإسباني'),preview:'spanish-personas.png'}] },
  { slug:'german-course-brighter-future',brand:'Creativo Languages Institute',category:'design',color:'peach',
   title:pair('German is not that complicated.', 'الألماني مش معقد.'),
-  subtitle:pair('German course promotional design', 'تصميم ترويجي لكورس اللغة الألمانية'),
-  summary:pair('A promotional social media design for Creativo’s German course. The Arabic headline contrasts a friend who started German six months ago with a reader who still says “German is complicated”, followed by the course features and a contact number.', 'تصميم ترويجي لكورس الألماني في كرياتيفو. العنوان العربي بيقارن بين صاحب بدأ ألماني من ٦ شهور وبين اللي لسه بيقول «الألماني معقد»، ومعاه مميزات الكورس ورقم للتواصل.'),
+  subtitle:pair('German course posts', 'منشورات لكورس اللغة الألمانية'),
+  summary:pair('A promotional post for Creativo’s German course. The Arabic headline contrasts a friend who started German six months ago with a reader who still says “German is complicated”, followed by the course features and a contact number.', 'منشور ترويجي لكورس الألماني في كرياتيفو. العنوان العربي بيقارن بين صاحب بدأ ألماني من ٦ شهور وبين اللي لسه بيقول «الألماني معقد»، ومعاه مميزات الكورس ورقم للتواصل.'),
   audience:pair('Arabic-speaking learners interested in German who still see it as a difficult language.', 'الناطقون بالعربية المهتمون بالألماني واللي لسه شايفينه لغة صعبة.'),
-  approach:pair('Set a familiar study-desk scene with German books, notes, and flag details beside a bold Arabic headline. Orange highlights pick out the key phrase, the course features, and the contact number within Creativo’s visual identity.', 'مشهد مكتب مذاكرة مألوف فيه كتب وملاحظات ألمانية وعلم ألمانيا جنب عنوان عربي بارز. اللمسات البرتقالية بتبرز الجملة الأساسية ومميزات الكورس ورقم التواصل ضمن هوية كرياتيفو.'),
-  role:pair('Social media design', 'تصميم سوشيال ميديا'),cover:'/images/image-13.webp',designs:[
+  approach:pair('Use a comparison between two friends to question the idea that German is too hard to start.', 'مقارنة بين صاحبين بتخلّي القارئ يعيد التفكير في فكرة إن الألماني صعب.'),
+  role:pair('Copywriting', 'كتابة المحتوى'),cover:'/images/image-13.webp',designs:[
    { id:'image-13', caption:pair('“German is complicated”?', '«الألماني معقد»؟'), source:'https://www.facebook.com/photo?fbid=1607239131431602' },
    { id:'image-22', caption:pair('Three German phrases for clarifying a job interview question, with Arabic translations', 'ثلاث عبارات ألمانية مع ترجمتها للعربية لاستيضاح سؤال في مقابلة عمل') },
    { id:'image-23', caption:pair('February German course offer with a large orange 50% discount sign', 'عرض فبراير لكورس الألماني مع علامة خصم برتقالية كبيرة بنسبة ٥٠٪') },
@@ -139,15 +146,16 @@ export const projects: Project[] = [
 export const services = [
  {number:'01',title:pair('Words with a purpose.', 'كلمات لها هدف.'),name:pair('Content & scriptwriting','كتابة المحتوى والسكريبتات'),text:pair('Social copy, short-form scripts, and ideas shaped around your audience and your message.','نصوص للسوشيال ميديا وسكريبتات قصيرة وأفكار مبنية على جمهورك ورسالتك.')},
  {number:'02',title:pair('Stories in motion.', 'حكايات تتحرّك.'),name:pair('Video editing','مونتاج الفيديو'),text:pair('Reels with considered pacing, clear captions, and a story that is easy to follow.','ريلز بإيقاع متوازن ونصوص واضحة وحكاية سهلة المتابعة.')},
- {number:'03',title:pair('A visual point of view.', 'فكرة تتحوّل لصورة.'),name:pair('Social media design','تصميم السوشيال ميديا'),text:pair('Visual content that gives your message a recognizable look across social platforms.','محتوى بصري يمنح رسالتك شكلًا مميزًا عبر منصات التواصل.')},
+ {number:'03',title:pair('A voice for every brand.', 'لكل براند صوته.'),name:pair('Copywriting','كتابة الإعلانات'),text:pair('Headlines and captions that sound like your brand, from the opening line to the invitation to act.','عناوين وكابشن بصوت البراند، من أول جملة لحد الدعوة للتفاعل.')},
  {number:'04',title:pair('Ideas with direction.', 'أفكار لها اتجاه.'),name:pair('Content planning','تخطيط المحتوى'),text:pair('Audience profiles, content angles, and calendars that give each piece a place in the bigger picture.','دراسة للجمهور وزوايا للمحتوى وخطط تجعل كل قطعة جزءًا من صورة متكاملة.')},
 ];
-/** Published designs in a project; a carousel counts once, however many slides it has. */
+/** Gallery samples in a project; a carousel counts once, however many slides it has. */
 export const designCount = (project: Project) => project.designs?.length ?? 0;
-/** Honest volume counts, derived from the projects above. */
+/** Portfolio samples only. Unmatched links, other accounts and extra slides never add to these totals. */
+export const postCount = (project: Project) => project.agency?.brands.reduce((n, brand) => n + brand.posts.length, 0) ?? designCount(project);
 export const workTotals = {
  reels: projects.reduce((sum, project) => sum + (project.videos?.length ?? 0), 0),
- designs: projects.reduce((sum, project) => sum + designCount(project), 0),
+ posts: projects.reduce((sum, project) => sum + postCount(project), 0),
  documents: projects.reduce((sum, project) => sum + (project.documents?.length ?? 0), 0),
 };
 /** Earlier single-post project URLs, now designs inside a series. Their pages redirect to the design. */

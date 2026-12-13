@@ -1,8 +1,9 @@
+import Link from 'next/link';
 /* eslint-disable @next/next/no-img-element */
 import { ArrowUpRight, Download } from 'lucide-react';
 import { services, type Language } from '@/lib/content';
 import { brandPages } from '@/lib/sources';
-import { asset, pick } from '@/lib/site';
+import { asset, pick, route } from '@/lib/site';
 import { ContactBand, SectionIntro } from '../sections';
 
 export function AboutPage({ lang }: { lang: Language }) {
@@ -31,8 +32,8 @@ export function AboutPage({ lang }: { lang: Language }) {
           <p className="eyebrow">{t('A LITTLE ABOUT ME', 'نبذة عنّي')}</p>
           <h1 id="about-title">{t('Hi, I’m', 'أهلًا، أنا')}<br /><em>{t('Shimaa.', 'شيماء.')}</em></h1>
           <p className="large-copy">{t('I find the story, shape the words, and bring the idea to life.', 'بلاقي الحكاية، وأصيغ الكلمات، وأحوّل الفكرة لمحتوى.')}</p>
-          <p>{t('I’m a content creator based in Banha, Egypt. My work brings together social copy, scripts, visual design, and video editing, with a focus on clear messages and relatable ideas.', 'أنا صانعة محتوى من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والتصميم والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.')}</p>
-          <p>{t('I’ve created content for language learning and training, moving between educational ideas, promotional posts, and lighter social moments. I’m open to a new team, a new project, or a thoughtful collaboration.', 'اشتغلت على محتوى لتعلّم اللغات والتدريب، بين أفكار تعليمية ومنشورات تعريفية ومواقف خفيفة للسوشيال. ومهتمة بفرص الانضمام لفريق جديد أو التعاون في مشاريع مستقلة.')}</p>
+          <p>{t('I’m a content creator based in Banha, Egypt. My work brings together social copy, scripts, and video editing, with a focus on clear messages and relatable ideas.', 'أنا صانعة محتوى من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.')}</p>
+          <p>{t('I’ve created content for language learning and training, moving between educational ideas, promotional posts, and lighter social moments. Since November 2026, I’ve been writing Facebook captions for brands at Zero to One. I’m open to a new team, a new project, or a thoughtful collaboration.', 'اشتغلت على محتوى لتعلّم اللغات والتدريب، بين أفكار تعليمية ومنشورات تعريفية ومواقف خفيفة للسوشيال. ومن نوفمبر ٢٠٢٦ بكتب نصوص فيسبوك لبراندات في وكالة Zero to One. ومهتمة بفرص الانضمام لفريق جديد أو التعاون في مشاريع مستقلة.')}</p>
           <a href={asset('/documents/Shimaa-Essam-CV.pdf')} download className="button primary">{t('Download my CV', 'تحميل السيرة الذاتية')}<Download size={18} aria-hidden="true" /></a>
         </div>
       </section>
@@ -42,7 +43,19 @@ export function AboutPage({ lang }: { lang: Language }) {
         <ol className="experience-list">
           <li className="experience-entry">
             <div>
-              <p className="experience-dates">{t('JANUARY 2025 — PRESENT', 'يناير ٢٠٢٥ — حتى الآن')}</p>
+              <p className="experience-dates">{t('NOVEMBER 2026 — PRESENT', 'نوفمبر ٢٠٢٦ — حتى الآن')}</p>
+              <h3>Zero to One</h3>
+              <p>{t('Content Creator', 'صانعة محتوى')}</p>
+              {facebookLink('Zero to One')}
+            </div>
+            <div>
+              <p>{t('I write Facebook captions for the agency’s brands, from a burger menu to a pharmacy’s three-part teaser.', 'بكتب منشورات فيسبوك لبراندات الوكالة، من منيو برجر لسلسلة تشويقية لصيدلية في تلات منشورات.')}</p>
+              <Link className="text-link" href={route(lang, 'work/zero-to-one')}>{t('Read the captions', 'اقرأ المنشورات')} <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            </div>
+          </li>
+          <li className="experience-entry">
+            <div>
+              <p className="experience-dates">{t('JANUARY 2025 — OCTOBER 2026', 'يناير ٢٠٢٥ — أكتوبر ٢٠٢٦')}</p>
               <h3>Creativo Languages Institute</h3>
               <p>{t('Content creation · Social media · Sales support', 'صناعة المحتوى · السوشيال ميديا · دعم المبيعات')}</p>
               {facebookLink('Creativo Languages Institute')}
@@ -50,13 +63,13 @@ export function AboutPage({ lang }: { lang: Language }) {
             <ul>
               <li>{t('Writing scripts for reels, posts, and marketing content.', 'كتابة سكريبتات الريلز والمنشورات والمحتوى التسويقي.')}</li>
               <li>{t('Planning content calendars and developing ideas with the team.', 'تخطيط جداول المحتوى وتطوير الأفكار مع الفريق.')}</li>
-              <li>{t('Designing social visuals and editing short-form video.', 'تصميم محتوى السوشيال ومونتاج الفيديوهات القصيرة.')}</li>
+              <li>{t('Writing social copy and editing short-form video.', 'كتابة محتوى السوشيال ومونتاج الفيديوهات القصيرة.')}</li>
               <li>{t('Supporting lead follow-up and customer communication.', 'دعم متابعة العملاء المحتملين والتواصل معهم.')}</li>
             </ul>
           </li>
           <li className="experience-entry">
             <div>
-              <p className="experience-dates">{t('JANUARY 2025 — PRESENT', 'يناير ٢٠٢٥ — حتى الآن')}</p>
+              <p className="experience-dates">{t('JANUARY 2025 — OCTOBER 2026', 'يناير ٢٠٢٥ — أكتوبر ٢٠٢٦')}</p>
               <h3>Espacio</h3>
               <p>{t('Content creator · Education & training', 'صانعة محتوى · التعليم والتدريب')}</p>
               {facebookLink('Espacio')}
@@ -64,7 +77,7 @@ export function AboutPage({ lang }: { lang: Language }) {
             <ul>
               <li>{t('Creating social content for practical education and training.', 'صناعة محتوى للسوشيال عن التعليم العملي والتدريب.')}</li>
               <li>{t('Writing scripts and editing short-form promotional videos.', 'كتابة السكريبتات ومونتاج الفيديوهات التعريفية القصيرة.')}</li>
-              <li>{t('Developing visual designs and course-related messages.', 'تصميم محتوى بصري ورسائل تعريفية للكورسات.')}</li>
+              <li>{t('Writing promotional copy for courses.', 'كتابة نصوص تعريفية للكورسات.')}</li>
             </ul>
           </li>
         </ol>

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { AgencyStory } from '../agency-story';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { categories, designCount, projects, type Language, type Project } from '@/lib/content';
@@ -12,7 +13,7 @@ function deliverableSummary(project: Project, lang: Language) {
   const t = (en: string, ar: string) => pick(lang, en, ar);
   if (project.videos) return t(`${project.videos.length} short-form ${project.videos.length === 1 ? 'video' : 'videos'}`, `${project.videos.length} فيديو قصير`);
   const designs = designCount(project);
-  if (designs) return t(`${designs} social media ${designs === 1 ? 'design' : 'designs'}`, `${designs} تصميم سوشيال ميديا`);
+  if (designs) return t(`${designs} social media ${designs === 1 ? 'post' : 'posts'}`, `${designs} منشور سوشيال ميديا`);
   if (project.documents) return t(`${project.documents.length} planning documents (PDF)`, `${project.documents.length} ملفات تخطيط (PDF)`);
   return '';
 }
@@ -25,7 +26,7 @@ export function ProjectPage({ project, lang }: { project: Project; lang: Languag
 
   return (
     <>
-      <article>
+      {project.agency ? <AgencyStory project={project} agency={project.agency} lang={lang} /> : <article>
         <header className="container project-heading">
           <Link href={route(lang, 'work')} className="back-link"><ArrowLeft className="flip-rtl" size={17} aria-hidden="true" />{t('Back to all work', 'الرجوع لكل الأعمال')}</Link>
           <p className="eyebrow">{project.brand}<span className="inline-dot" aria-hidden="true" />{categories[project.category][lang]}</p>
@@ -65,6 +66,7 @@ export function ProjectPage({ project, lang }: { project: Project; lang: Languag
         <section className="container project-deliverables" aria-labelledby="work-title">
           <h2 id="work-title" className="eyebrow">{t('THE WORK', 'التنفيذ')}</h2>
           {project.videos && <div className="detail-reel-grid">{project.videos.map((id, i) => <ReelTile key={id} id={id} lang={lang} eager={i < 3} />)}</div>}
+          {project.designs && <p className="gallery-credit">{t('I wrote the copy. The artwork shows how the words appeared in each post.', 'دوري كان كتابة المحتوى. الصور بتوضح شكل النص في كل منشور.')}</p>}
           {project.designs && <DesignGallery designs={project.designs} lang={lang} />}
           {project.documents && (
             <div className="document-grid">
@@ -99,7 +101,7 @@ export function ProjectPage({ project, lang }: { project: Project; lang: Languag
             </div>
           </section>
         )}
-      </article>
+      </article>}
 
       <nav className="container next-project" aria-label={t('Next project', 'المشروع التالي')}>
         <Link href={route(lang, `work/${next.slug}`)}>

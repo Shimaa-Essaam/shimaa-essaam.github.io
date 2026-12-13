@@ -6,8 +6,8 @@ import { route, siteUrl } from './site';
 export const siteName = { en: 'Shimaa Essam', ar: 'شيماء عصام' } as const;
 export const jobTitle = { en: 'Content Creator', ar: 'صانعة محتوى' } as const;
 export const siteDescription = {
-  en: 'Content, scripts, social media design, and video editing by Shimaa Essam. Explore selected work and get in touch for freelance projects and career opportunities.',
-  ar: 'محتوى وسكريبتات وتصميمات سوشيال ميديا ومونتاج فيديو من شيماء عصام. اكتشف أعمال مختارة وتواصل معي للمشاريع المستقلة وفرص العمل.',
+  en: 'Content, scripts, social copy, and video editing by Shimaa Essam. Explore selected work and get in touch for freelance projects and career opportunities.',
+  ar: 'محتوى وسكريبتات ومنشورات سوشيال ميديا ومونتاج فيديو من شيماء عصام. اكتشف أعمال مختارة وتواصل معي للمشاريع المستقلة وفرص العمل.',
 } as const;
 
 const socialImage = {
@@ -70,10 +70,10 @@ function person(lang: Language) {
     email: `mailto:${contact.email}`,
     address: { '@type': 'PostalAddress', addressLocality: lang === 'ar' ? 'بنها' : 'Banha', addressCountry: 'EG' },
     sameAs: [contact.linkedin],
-    worksFor: Object.entries(brandPages).map(([name, url]) => ({ '@type': 'Organization', name, sameAs: url })),
+    worksFor: { '@type': 'Organization', name: 'Zero to One', sameAs: brandPages['Zero to One'] },
     knowsAbout: lang === 'ar'
-      ? ['كتابة السكريبتات', 'محتوى السوشيال ميديا', 'تصميم السوشيال ميديا', 'مونتاج الفيديو', 'تخطيط المحتوى']
-      : ['Scriptwriting', 'Social media content', 'Social media design', 'Video editing', 'Content planning'],
+      ? ['كتابة السكريبتات', 'محتوى السوشيال ميديا', 'كتابة الإعلانات', 'مونتاج الفيديو', 'تخطيط المحتوى']
+      : ['Scriptwriting', 'Social media content', 'Copywriting', 'Video editing', 'Content planning'],
   };
 }
 

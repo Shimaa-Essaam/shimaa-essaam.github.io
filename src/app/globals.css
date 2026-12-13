@@ -276,13 +276,55 @@ button { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-h
 .capability-strip li { display: flex; align-items: center; gap: 24px; font-size: var(--fs-label); font-weight: 600; letter-spacing: var(--tracking-label); }
 .capability-strip li + li::before { content: '✳'; color: var(--accent); font-size: 1.1rem; letter-spacing: 0; }
 
-.proof { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px; padding-block: 26px; border-bottom: 1px solid var(--line); }
-.proof-brands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
-.proof-brands > span { color: var(--muted); font-size: var(--fs-label); letter-spacing: var(--tracking-label); }
-.proof-brands a { display: flex; align-items: center; gap: 8px; padding-block: 8px; font-weight: 600; }
+.proof {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 28px;
+  padding-block: clamp(36px, 4vw, 60px);
+  border-bottom: 1px solid var(--line);
+}
+.proof .eyebrow { color: var(--accent); margin-bottom: 10px; }
+.proof-brands { display: flex; flex-wrap: wrap; gap: 4px clamp(16px, 1.65vw, 26px); }
+.proof-brands a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font: 400 clamp(1.125rem, 1.5vw, 1.375rem)/1.25 var(--font-serif), Georgia, serif;
+  letter-spacing: -.02em;
+}
+.proof-brands svg { color: var(--accent); flex-shrink: 0; transition: translate .25s var(--ease); }
 .proof-brands a:hover { color: var(--accent); }
-.proof-counts { display: flex; flex-wrap: wrap; gap: 8px 28px; color: var(--muted); font-size: var(--fs-small); }
-.proof-counts strong { margin-inline-end: 4px; color: var(--text); font-family: var(--font-display); font-size: 1.6rem; font-weight: 400; line-height: 1; }
+.proof-brands a:hover svg { translate: 2px -2px; }
+.proof-brands a:dir(rtl):hover svg { translate: -2px -2px; }
+.proof-counts { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.proof-counts li { padding-inline: 10px; color: var(--muted); font-size: var(--fs-small); line-height: 1.55; text-wrap: balance; }
+.proof-counts li + li { border-inline-start: 1px solid var(--line); }
+.proof-counts strong {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font: 400 clamp(2.75rem, 4.2vw, 4rem)/1 var(--font-serif), Georgia, serif;
+  letter-spacing: -.04em;
+}
+.proof + .section { padding-top: clamp(48px, 5.5vw, 80px); }
+@media (max-width: 1100px) {
+  .proof { grid-template-columns: 1fr; justify-items: center; }
+  .proof .eyebrow, .proof-brands { justify-content: center; }
+  .proof-brands { gap: 8px 32px; }
+  .proof-brands a { font-size: clamp(1.25rem, 2.9vw, 1.375rem); }
+  .proof-counts { width: min(100%, 680px); }
+}
+@media (max-width: 680px) {
+  .proof { justify-items: stretch; gap: 26px; padding-block: 32px; }
+  .proof .eyebrow { justify-content: start; }
+  .proof-brands { display: grid; justify-content: stretch; gap: 0; }
+  .proof-brands a { justify-content: space-between; font-size: 1.25rem; }
+  .proof-brands a + a { border-top: 1px solid var(--line); }
+  .proof-counts li { padding-inline: 4px; font-size: var(--fs-label); line-height: 1.6; }
+  .proof-counts strong { font-size: 2.5rem; }
+}
 
 .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 28px; }
 .project-card { display: block; min-width: 0; transition: transform 0.32s var(--ease); }
@@ -613,7 +655,7 @@ html[lang='ar'] {
   font-synthesis: none;
 }
 html[lang='ar'] body { font-size: 1.0625rem; line-height: 1.85; }
-html[lang='ar'] :is(h1, h2, h3, .eyebrow, .availability, .hero-intro, .hero-footnote, .project-category, .wordmark small, .capability-strip li, .proof-brands > span, .orbit-label, .portrait-caption, .photo-label, .reel-caption small, .project-meta dt, .contact-detail small, .tools-row > span, .service-name, .experience-dates, .next-project small, .appearance-content legend) { letter-spacing: 0; }
+html[lang='ar'] :is(h1, h2, h3, .eyebrow, .availability, .hero-intro, .hero-footnote, .project-category, .wordmark small, .capability-strip li, .orbit-label, .portrait-caption, .photo-label, .reel-caption small, .project-meta dt, .contact-detail small, .tools-row > span, .service-name, .experience-dates, .next-project small, .appearance-content legend) { letter-spacing: 0; }
 html[lang='ar'] :is(h1, h2):not(.eyebrow, .form-step) { font-weight: 700; line-height: 1.32; }
 html[lang='ar'] h1 em, html[lang='ar'] h2 em { font-weight: 500; }
 html[lang='ar'] :is(em, .handwritten, .teaser-quote figcaption, .services-section .section-description) { font-style: normal; }
@@ -658,6 +700,7 @@ html[lang='ar'] .media-source-link, html[lang='ar'] .footer-cv { text-underline-
   .hero-footnote { display: none; }
   .capability-strip ul { display: grid; grid-template-columns: 1fr 1fr; padding-block: 16px; text-align: center; }
   .capability-strip li { justify-content: center; }
+  .capability-strip li:lang(en) { letter-spacing: .08em; }
   .capability-strip li + li::before { content: none; }
   .services-section, .about-teaser, .about-hero, .case-story, .case-outcome, .contact-layout { grid-template-columns: 1fr; }
   .about-teaser { padding-top: 0; }
@@ -766,3 +809,14 @@ html[lang='ar'] .media-source-link, html[lang='ar'] .footer-cv { text-underline-
 /* Diagonal "open" arrows point toward the reading direction in Arabic. */
 html[dir='rtl'] .lucide-arrow-up-right { transform: scaleX(-1); }
 html[dir='rtl'] .text-link:hover .lucide-arrow-up-right { transform: scaleX(-1) translate(3px, -3px); }
+
+/* Agency case study cover */
+.agency-fan { position: absolute; inset: 0; display: grid; place-items: center; }
+.agency-fan img { grid-area: 1/1; width: 39%; border: 5px solid var(--card); box-shadow: 0 8px 24px #22152033; transition: transform .45s var(--ease); }
+.agency-fan img:first-child { transform: translate(-62%, 5%) rotate(-13deg); }
+.agency-fan img:nth-child(2) { z-index: 1; transform: translateY(-6%); }
+.agency-fan img:nth-child(3) { transform: translate(62%, 5%) rotate(13deg); }
+.agency-fan img:last-child { width: 19%; border-radius: 50%; z-index: 2; transform: translateY(108%); }
+.project-card:hover .agency-fan img:nth-child(2) { transform: translateY(-11%); }
+.floating-whatsapp[hidden] { display: none; }
+.gallery-credit { color: var(--muted); margin-bottom: 24px; }

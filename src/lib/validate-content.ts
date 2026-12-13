@@ -1,8 +1,9 @@
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { legacyProjects, projects, videoTitles } from './content';
 import { designImage, designSizes } from './media';
-import { matchedSources } from './sources';
+import { brandPages, matchedSources } from './sources';
 
 const publicDir = path.join(process.cwd(), 'public');
 const facebook = /^https:\/\/www\.facebook\.com\/\S+$/;
@@ -20,16 +21,57 @@ export function validateContent() {
     seen.set(id, owner);
   };
 
+  // The homepage counts portfolio entries. Reject duplicate files even under new names.
+  const checkSample = (url: string) => {
+    if (!fileExists(url)) return problems.push(`${url} is missing`);
+    const hash = createHash('sha256').update(readFileSync(path.join(publicDir, url))).digest('hex');
+    claim(hash, url);
+  };
+  const checkSource = (source: string, owner: string) => {
+    if (!facebook.test(source)) return problems.push(`${owner}: invalid Facebook link`);
+    const { pathname, searchParams } = new URL(source);
+    const id = searchParams.get('story_fbid') ?? searchParams.get('fbid') ?? pathname.split('/').filter(Boolean).pop();
+    if (id) claim('facebook/' + id, owner);
+  };
+
   for (const project of projects) {
+    claim('project/' + project.slug, project.slug);
+    for (const doc of project.documents ?? []) {
+      checkSample('/documents/' + doc.file);
+      const thumb = '/images/thumbs/' + doc.preview.replace(/\.\w+$/, '.webp');
+      if (!fileExists(thumb)) problems.push(`${thumb} is missing`);
+    }
     if (!fileExists(project.cover)) problems.push(`${project.slug}: cover ${project.cover} is missing`);
+    if (project.agency) {
+      const { brands, otherAccounts } = project.agency;
+      if (!brands.length || !facebook.test(brandPages[project.brand])) problems.push(`${project.slug}: missing brands or agency page`);
+      for (const account of [...brands, ...otherAccounts]) {
+        if (!account.name.trim() || !facebook.test(account.page)) problems.push(`${project.slug}: invalid account`);
+        if (account.logo && !fileExists(account.logo)) problems.push(`${account.logo} is missing`);
+        claim(project.slug + account.page, project.slug);
+      }
+      for (const brand of brands) {
+        if (!brand.posts.length) problems.push(`${brand.name}: use otherAccounts for accounts without posts`);
+        for (const post of brand.posts) {
+          if (!post.caption.trim() || !post.alt.en || !post.alt.ar || !Number.isFinite(Date.parse(post.date))) {
+            problems.push(`${brand.name}: incomplete publication ${post.source}`);
+          }
+          const params = URL.canParse(post.source) ? new URL(post.source).searchParams : undefined;
+          if (!facebook.test(post.source) || !params?.get('id') || !params.get('story_fbid')) problems.push(`${brand.name}: invalid publication URL`);
+          else checkSource(post.source, brand.name);
+          checkSample(post.preview);
+        }
+      }
+    }
     for (const design of project.designs ?? []) {
-      if (design.source && !facebook.test(design.source)) problems.push(`${design.id}: source is not a Facebook URL`);
+      if (design.source) checkSource(design.source, design.id);
       if (!design.caption.en || !design.caption.ar) problems.push(`${design.id}: caption needs English and Arabic`);
       for (const id of [design.id, ...(design.slides ?? [])]) {
         claim(id, project.slug);
         if (!designSizes[id]) problems.push(`${id}: add its size to designSizes in src/lib/media.ts`);
         const image = designImage(id);
-        for (const file of [image.full, image.thumb, image.large?.src]) {
+        checkSample(image.full);
+        for (const file of [image.thumb, image.large?.src]) {
           if (file && !fileExists(file)) problems.push(`${id}: ${file} is missing`);
         }
       }
@@ -37,13 +79,13 @@ export function validateContent() {
     for (const id of project.videos ?? []) {
       claim(id, project.slug);
       if (!videoTitles[id]) problems.push(`${id}: add a title to videoTitles`);
-      if (!fileExists(`/videos/${id}.mp4`)) problems.push(`${id}: /videos/${id}.mp4 is missing`);
+      checkSample(`/videos/${id}.mp4`);
     }
   }
   for (const [id, url] of Object.entries(matchedSources)) {
     if (!id.startsWith('video-')) problems.push(`${id}: design sources belong on the design in content.ts`);
     if (!seen.has(id)) problems.push(`${id}: has a source but is not in any project`);
-    if (!facebook.test(url)) problems.push(`${id}: source is not a Facebook URL`);
+    checkSource(url, id);
   }
   for (const [slug, target] of Object.entries(legacyProjects)) {
     const project = projects.find((item) => item.slug === target.slug);

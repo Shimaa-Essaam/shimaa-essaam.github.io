@@ -2,7 +2,7 @@
 
 [View the portfolio](https://shimaa-essaam.github.io/)
 
-A responsive portfolio featuring scripts, social media designs, short-form videos, and content planning. Includes English and Arabic pages, light and dark themes, and email and WhatsApp contact options.
+A responsive portfolio featuring scripts, social copy, short-form videos, and content planning. Includes English and Arabic pages, light and dark themes, and email and WhatsApp contact options.
 
 ## Technology
 
@@ -19,9 +19,12 @@ npm run dev
 
 Open http://localhost:3000. Run `npm run lint` to check the source and `npm run build` to generate the website in `out/`.
 
+For a production preview, run `npm run build` then `python -m http.server 4187 --bind 127.0.0.1 --directory out`. On Windows the postbuild script adds dotted filenames for nested Next.js route segments so navigation works on a plain static server. The Linux Pages build needs no aliases.
+
 ## Editing content
 
 - `src/lib/content.ts`: projects, services, and contact information. Design series list their designs with a caption and Facebook source per design. Each project has optional `outcome` and `testimonial` fields: they are placeholders and only appear on the case-study page once filled with real, attributable content.
+- `src/lib/agencies.ts`: brand accounts, original captions, published previews and dated Facebook links for agency projects.
 - `src/lib/sources.ts`: Facebook brand pages and reel source links.
 - `src/lib/validate-content.ts`: checks the content data on every build (missing files, duplicate ids, bad source links).
 - `src/lib/seo.ts`: page titles, descriptions, social cards and structured data.

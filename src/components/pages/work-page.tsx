@@ -11,7 +11,7 @@ export function WorkPage({ lang }: { lang: Language }) {
       <section className="page-heading container">
         <p className="eyebrow">{t('THE PORTFOLIO', 'معرض الأعمال')}</p>
         <h1>{t('A collection of', 'مجموعة أفكار')}<br /><em>{t('ideas in action.', 'اتحوّلت لشغل.')}</em></h1>
-        <p>{t('Scripts, social visuals, videos, and the thinking behind them.', 'سكريبتات وتصميمات وفيديوهات، والتفكير اللي وراهم.')}</p>
+        <p>{t('Scripts, social copy, videos, and the thinking behind them.', 'سكريبتات ومنشورات وفيديوهات، والتفكير اللي وراهم.')}</p>
       </section>
       <WorkBrowser lang={lang} />
       <PublishedWork lang={lang} />
