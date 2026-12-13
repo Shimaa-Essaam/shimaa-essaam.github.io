@@ -4,6 +4,7 @@ import path from 'node:path';
 import { legacyProjects, projects, videoTitles } from './content';
 import { designImage, designSizes } from './media';
 import { brandPages, matchedSources } from './sources';
+import { cvFile } from './site';
 
 const publicDir = path.join(process.cwd(), 'public');
 const facebook = /^https:\/\/www\.facebook\.com\/\S+$/;
@@ -33,6 +34,8 @@ export function validateContent() {
     const id = searchParams.get('story_fbid') ?? searchParams.get('fbid') ?? pathname.split('/').filter(Boolean).pop();
     if (id) claim('facebook/' + id, owner);
   };
+
+  if (!fileExists(cvFile)) problems.push(`${cvFile} is missing: run scripts/export-cv.ps1`);
 
   for (const project of projects) {
     claim('project/' + project.slug, project.slug);

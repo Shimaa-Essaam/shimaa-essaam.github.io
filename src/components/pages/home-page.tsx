@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Volume2 } from 'lucide-react';
 import { projects, services, workTotals, type Language } from '@/lib/content';
 import { brandPages } from '@/lib/sources';
-import { asset, pick, route } from '@/lib/site';
+import { asset, cvFile, pick, route } from '@/lib/site';
 import { ReelTile } from '../media-viewer';
 import { ProjectCard } from '../project-card';
 import { ContactBand, SectionIntro } from '../sections';
@@ -129,7 +129,7 @@ export function HomePage({ lang }: { lang: Language }) {
           <p>{t('I’m a content creator based in Egypt, working across scripts, social copy, and short-form video. I enjoy finding a simple, relatable way to tell a brand’s story.', 'أنا صانعة محتوى من مصر، بشتغل على السكريبتات ومحتوى السوشيال والفيديوهات القصيرة. بحب ألاقي طريقة بسيطة وقريبة أحكي بيها قصة كل براند.')}</p>
           <div className="teaser-actions">
             <Link href={route(lang, 'about')} className="text-link">{t('A little about me', 'اعرفني أكتر')}<ArrowUpRight size={18} aria-hidden="true" /></Link>
-            <a href={asset('/documents/Shimaa-Essam-CV.pdf')} download className="text-link">{t('Download my CV', 'تحميل السيرة الذاتية')}<ArrowUpRight size={18} aria-hidden="true" /></a>
+            <a href={asset(cvFile)} download className="text-link">{t('Download my CV', 'تحميل السيرة الذاتية')}<ArrowUpRight size={18} aria-hidden="true" /></a>
           </div>
         </div>
       </section>

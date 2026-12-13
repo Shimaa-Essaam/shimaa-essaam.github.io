@@ -1,12 +1,19 @@
+# Dependencies and generated output
 node_modules/
 .next/
 out/
-Data/
-.env*
 *.tsbuildinfo
-.DS_Store
+next-env.d.ts
 
-# Private review notes and local reports
-Last updates.txt
-docs/CLAUDE_HANDOFF.md
-scripts/quality-report.json
+# Raw source exports (images, videos, original PDFs) used to prepare public/ assets
+Data/
+
+# Local-only notes, handoffs and reports (see README)
+private/
+
+# Local settings, secrets and editor or OS files
+.env*
+.claude/settings.local.json
+~$*
+.DS_Store
+Thumbs.db

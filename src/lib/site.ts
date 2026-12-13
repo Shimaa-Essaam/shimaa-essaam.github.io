@@ -6,6 +6,9 @@ export const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 /** Public file URL (images, videos, documents), including any base path. */
 export const asset = (path: string) => `${basePath}${path}`;
 
+/** The downloadable CV, exported from cv/Shimaa-Essam-CV.docx by scripts/export-cv.ps1. */
+export const cvFile = '/documents/Shimaa-Essam-CV.pdf';
+
 /** Localized page path with a trailing slash, e.g. route('ar', 'work') → '/ar/work/'. */
 export const route = (lang: Language, path = '') => `${lang === 'ar' ? '/ar' : ''}${path ? `/${path}` : ''}/`;
 

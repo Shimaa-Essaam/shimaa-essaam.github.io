@@ -2,7 +2,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check, Copy, Download, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import { contact, type Language } from '@/lib/content';
-import { asset, pick } from '@/lib/site';
+import { asset, cvFile, pick } from '@/lib/site';
 import { LinkedinIcon } from './icons';
 
 const phoneHref = `tel:${contact.phone.replace(/\s/g, '')}`;
@@ -85,7 +85,7 @@ export function ContactPage({ lang }: { lang: Language }) {
           </button>
           <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="contact-social-pill"><LinkedinIcon size={17} /><span>LinkedIn</span></a>
           <a href={contact.whatsapp(lang)} target="_blank" rel="noopener noreferrer" className="contact-social-pill"><MessageCircle size={17} aria-hidden="true" /><span>WhatsApp</span></a>
-          <a href={asset('/documents/Shimaa-Essam-CV.pdf')} download className="contact-social-pill"><Download size={16} aria-hidden="true" /><span>{t('Download my CV', 'تحميل السيرة الذاتية')}</span></a>
+          <a href={asset(cvFile)} download className="contact-social-pill"><Download size={16} aria-hidden="true" /><span>{t('Download my CV', 'تحميل السيرة الذاتية')}</span></a>
         </div>
       </div>
 

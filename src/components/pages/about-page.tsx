@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Download } from 'lucide-react';
 import { services, type Language } from '@/lib/content';
 import { brandPages } from '@/lib/sources';
-import { asset, pick, route } from '@/lib/site';
+import { asset, cvFile, pick, route } from '@/lib/site';
 import { ContactBand, SectionIntro } from '../sections';
 
 export function AboutPage({ lang }: { lang: Language }) {
@@ -34,7 +34,7 @@ export function AboutPage({ lang }: { lang: Language }) {
           <p className="large-copy">{t('I find the story, shape the words, and bring the idea to life.', 'بلاقي الحكاية، وأصيغ الكلمات، وأحوّل الفكرة لمحتوى.')}</p>
           <p>{t('I’m a content creator based in Banha, Egypt. My work brings together social copy, scripts, and video editing, with a focus on clear messages and relatable ideas.', 'أنا صانعة محتوى من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.')}</p>
           <p>{t('I’ve created content for language learning and training, moving between educational ideas, promotional posts, and lighter social moments. Since November 2026, I’ve been writing Facebook captions for brands at Zero to One. I’m open to a new team, a new project, or a thoughtful collaboration.', 'اشتغلت على محتوى لتعلّم اللغات والتدريب، بين أفكار تعليمية ومنشورات تعريفية ومواقف خفيفة للسوشيال. ومن نوفمبر ٢٠٢٦ بكتب نصوص فيسبوك لبراندات في وكالة Zero to One. ومهتمة بفرص الانضمام لفريق جديد أو التعاون في مشاريع مستقلة.')}</p>
-          <a href={asset('/documents/Shimaa-Essam-CV.pdf')} download className="button primary">{t('Download my CV', 'تحميل السيرة الذاتية')}<Download size={18} aria-hidden="true" /></a>
+          <a href={asset(cvFile)} download className="button primary">{t('Download my CV', 'تحميل السيرة الذاتية')}<Download size={18} aria-hidden="true" /></a>
         </div>
       </section>
 

@@ -1,5 +1,7 @@
 # Portfolio improvement plan
 
+> **Historical record.** This plan was carried out in October 2026. For the current structure and workflows see the [README](../README.md) and [adding work](adding-work.md).
+
 _Prepared 16 October 2026 for the "best-in-class pass" on https://shimaa-essaam.github.io/._
 _Research notes with full source lists are in [`docs/research/`](research/)._
 

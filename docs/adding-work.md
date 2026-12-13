@@ -61,7 +61,9 @@ than 1600 px, a 1254 px copy for phones. It prints the line to add to `designSiz
 
 Do not upscale, redraw or retouch artwork as routine. AI upscaling (Real-ESRGAN `realesr-animevideov3`,
 2×) was used once for `image-15`–`image-19` after a side-by-side review; it flattens photographic areas,
-so it was rejected for `image-20`. Any future use needs the same before/after check.
+so it was rejected for `image-20`. Any future use needs the same before/after check. (`image-19` and
+`image-20` were later retired from the gallery and their files removed in December 2026. Do not reuse
+retired ids: the next new design is `image-24`.)
 
 ## 5. Add the content
 
