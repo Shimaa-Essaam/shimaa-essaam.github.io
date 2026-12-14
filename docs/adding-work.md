@@ -13,6 +13,8 @@ Use [Zero to One](../src/lib/agencies.ts) as the reference. Keep one Work projec
 - For this caption reader only, public post previews are context for the writing. Store optimized local WebP copies under `public/images/<agency>/` without altering the artwork. Never depend on expiring CDN links. Use original exports for the existing galleries as described below. Credit Shimaa for copy, not graphic design.
 - Run the checks in section 6. Test brand buttons, post selection, keyboard operation, original links, both directions, mobile, desktop and reduced motion. Regenerate social cards using section 7.
 
+The reader emphasizes the first line up to the original newline. Preserve the source line breaks, including for a long opening that wraps on a phone. Check the publication date under the brand name, the original link below the copy, the full artwork and its enlargement control. For multi-post brands, test each thumbnail as well as the global pager.
+
 ### Zero to One source notes (December 2026)
 
 The first eight submitted links gave seven posts. Entries 3 and 4 have identical publication IDs. The author of 3/4, 6 and 5 is صيدلية دكتورة / نورهان حلمي (December 1, 2 and 3 respectively), an additional account identified from the posts. Entries 1, 2, 7 and 8 match Craffle, دكتورة اللحمة د.ورد عيسى, Lumira Clinic and Fit & Lift - طوخ. Full captions and dates were checked in the public post views, including two truncated metadata descriptions.
@@ -77,7 +79,7 @@ In `src/lib/content.ts`, append to the series' `designs` list:
 
 - `caption` describes what the design says or shows, in both languages, and doubles as its alt text.
 - A carousel is one entry: `{ id:'image-21', slides:['image-22','image-23'], caption:…, source:… }`.
-- Reel sources go in `matchedSources` in `src/lib/sources.ts`.
+- Reel sources go in `matchedSources` in `src/lib/sources.ts` and appear with their videos. Reserve `publishedSources` for additional original Facebook posts in the Work page’s “From the Feed” section. Keep reel links out of that list. These extra links do not count as samples.
 - Do not invent results, metrics or responsibilities.
 
 ## How the counters work

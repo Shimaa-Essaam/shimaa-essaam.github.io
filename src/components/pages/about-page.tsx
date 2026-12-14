@@ -33,7 +33,7 @@ export function AboutPage({ lang }: { lang: Language }) {
           <h1 id="about-title">{t('Hi, I’m', 'أهلًا، أنا')}<br /><em>{t('Shimaa.', 'شيماء.')}</em></h1>
           <p className="large-copy">{t('I find the story, shape the words, and bring the idea to life.', 'بلاقي الحكاية، وأصيغ الكلمات، وأحوّل الفكرة لمحتوى.')}</p>
           <p>{t('I’m a content creator based in Banha, Egypt. My work brings together social copy, scripts, and video editing, with a focus on clear messages and relatable ideas.', 'أنا صانعة محتوى من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.')}</p>
-          <p>{t('I’ve created content for language learning and training, moving between educational ideas, promotional posts, and lighter social moments. Since November 2026, I’ve been writing Facebook captions for brands at Zero to One. I’m open to a new team, a new project, or a thoughtful collaboration.', 'اشتغلت على محتوى لتعلّم اللغات والتدريب، بين أفكار تعليمية ومنشورات تعريفية ومواقف خفيفة للسوشيال. ومن نوفمبر ٢٠٢٦ بكتب نصوص فيسبوك لبراندات في وكالة Zero to One. ومهتمة بفرص الانضمام لفريق جديد أو التعاون في مشاريع مستقلة.')}</p>
+          <p>{t('My work in education and training took me from writing course promotions to scripting and editing short videos. I now write for several brands at Zero to One. I’m open to full-time roles and freelance projects.', 'في مجال التعليم والتدريب، كتبت إعلانات للكورسات وسكريبتات لفيديوهات قصيرة واشتغلت على مونتاجها. دلوقتي بكتب لبراندات مختلفة في وكالة Zero to One. متاحة لشغل بدوام كامل ومشاريع فريلانس.')}</p>
           <a href={asset(cvFile)} download className="button primary">{t('Download my CV', 'تحميل السيرة الذاتية')}<Download size={18} aria-hidden="true" /></a>
         </div>
       </section>
@@ -49,7 +49,7 @@ export function AboutPage({ lang }: { lang: Language }) {
               {facebookLink('Zero to One')}
             </div>
             <div>
-              <p>{t('I write Facebook captions for the agency’s brands, from a burger menu to a pharmacy’s three-part teaser.', 'بكتب منشورات فيسبوك لبراندات الوكالة، من منيو برجر لسلسلة تشويقية لصيدلية في تلات منشورات.')}</p>
+              <p>{t('I write Facebook captions for brands in food, healthcare, fitness and sports. I adapt my writing to each brand’s voice and audience, choosing when to open with a question, tell a story or get straight to the offer.', 'بكتب منشورات فيسبوك لبراندات في مجالات المطاعم والرعاية الصحية واللياقة البدنية والرياضة. لكل براند طريقته في الكلام، وبحسب الجمهور وهدف المنشور بختار إمتى أبدأ بسؤال، وإمتى أحكي حكاية أو أدخل في تفاصيل العرض على طول.')}</p>
               <Link className="text-link" href={route(lang, 'work/zero-to-one')}>{t('Read the captions', 'اقرأ المنشورات')} <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
           </li>
@@ -71,7 +71,7 @@ export function AboutPage({ lang }: { lang: Language }) {
             <div>
               <p className="experience-dates">{t('JANUARY 2025 — OCTOBER 2026', 'يناير ٢٠٢٥ — أكتوبر ٢٠٢٦')}</p>
               <h3>Espacio</h3>
-              <p>{t('Content creator · Education & training', 'صانعة محتوى · التعليم والتدريب')}</p>
+              <p>{t('Content Creator · Education & training', 'صانعة محتوى · التعليم والتدريب')}</p>
               {facebookLink('Espacio')}
             </div>
             <ul>

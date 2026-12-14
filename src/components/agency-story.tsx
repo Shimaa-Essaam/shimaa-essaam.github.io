@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, PenLine } from 'lucide-react';
 import { Readex_Pro } from 'next/font/google';
 import type { Agency } from '@/lib/agencies';
 import type { Project, Language } from '@/lib/content';
@@ -77,6 +77,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
   const [index, select] = useState(0);
   const showArtwork = useArtworkPreview();
   const post = all[index];
+  const [opening, ...body] = post.caption.split('\n');
   const brand = brands.find(item => item.posts.includes(post))!;
   const date = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
   const step = (delta: number) => select((index + delta + all.length) % all.length);
@@ -128,7 +129,10 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
 
         <section ref={reader} id="publication" className={styles.paper} aria-labelledby="brand-name">
           <div className={styles.toolbar}>
-            <h2 id="brand-name"><a href={brand.page} {...external} aria-label={`${brand.name} · Facebook`}><bdi dir="auto">{brand.name}</bdi> {open}</a></h2>
+            <div>
+              <h2 id="brand-name"><a href={brand.page} {...external} aria-label={`${brand.name} · Facebook`}><bdi dir="auto">{brand.name}</bdi> {open}</a></h2>
+              <time dateTime={post.date}>{date.format(new Date(post.date))}</time>
+            </div>
             <div className={styles.pager} role="group" aria-label={t('Browse all posts', 'تصفّح كل المنشورات')}>
               <button onClick={() => step(-1)} aria-label={t('Previous post', 'المنشور السابق')}><ArrowLeft className="flip-rtl" size={18} /></button>
               <span dir="ltr"><strong>{String(index + 1).padStart(2, '0')}</strong> / {String(all.length).padStart(2, '0')}</span>
@@ -138,16 +142,17 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
           <p className="sr-only" role="status"><bdi>{brand.name}</bdi> · {index + 1} / {all.length} · <bdi lang={post.language}>{post.caption}</bdi></p>
           <div className={styles.sheet}>
             <div key={post.source} className={styles.copy}>
-              <p className="eyebrow"><span aria-hidden="true" />{t('My caption', 'النص اللي كتبته')}</p>
+              <p className={styles.byline}><PenLine size={17} aria-hidden="true" />{t('My caption', 'النص اللي كتبته')}</p>
               <blockquote className={post.language === 'ar' ? arabic.className : ''} lang={post.language} dir={post.language === 'ar' ? 'rtl' : 'ltr'} cite={post.source}>
-                {post.caption}
+                <strong>{opening}</strong>{body.length > 0 && '\n' + body.join('\n')}
               </blockquote>
+              <a className={styles.original} href={post.source} {...external}>{t('Original on Facebook', 'المنشور على فيسبوك')} {open}</a>
             </div>
             <div className={styles.art}>
               <button className={styles.print} onClick={() => showArtwork(post.preview, post.alt[lang], post.source)}
                 aria-haspopup="dialog" aria-label={t('Enlarge artwork', 'تكبير الصورة')}>
                 <img key={post.preview} src={asset(post.preview)} width="600" height="750" alt={post.alt[lang]} />
-                <Maximize2 size={18} aria-hidden="true" />
+                <span><Maximize2 size={14} aria-hidden="true" />{t('Enlarge artwork', 'تكبير الصورة')}</span>
               </button>
               {brand.posts.length > 1 && (
                 <div className={styles.sequence} role="group" aria-label={t('Posts by this brand', 'منشورات البراند')}>
@@ -161,10 +166,6 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
               )}
             </div>
           </div>
-          <footer className={styles.footer}>
-            <a className={styles.original} href={post.source} {...external}>{t('Original on Facebook', 'المنشور على فيسبوك')} {open}</a>
-            <time dateTime={post.date}>{date.format(new Date(post.date))}</time>
-          </footer>
         </section>
       </div>
 
