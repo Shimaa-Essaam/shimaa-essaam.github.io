@@ -56,7 +56,8 @@ export function validateContent() {
       for (const brand of brands) {
         if (!brand.posts.length) problems.push(`${brand.name}: use otherAccounts for accounts without posts`);
         for (const post of brand.posts) {
-          if (!post.caption.trim() || !post.alt.en || !post.alt.ar || !Number.isFinite(Date.parse(post.date))) {
+          const missingText = [post.title, post.note, post.alt].some(text => !text.en.trim() || !text.ar.trim());
+          if (missingText || !post.caption.trim() || !Number.isFinite(Date.parse(post.date))) {
             problems.push(`${brand.name}: incomplete publication ${post.source}`);
           }
           const url = URL.canParse(post.source) ? new URL(post.source) : undefined;

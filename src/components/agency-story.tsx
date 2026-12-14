@@ -139,9 +139,13 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
               <button onClick={() => step(1)} aria-label={t('Next post', 'المنشور التالي')}><ArrowRight className="flip-rtl" size={18} /></button>
             </div>
           </div>
-          <p className="sr-only" role="status"><bdi>{brand.name}</bdi> · {index + 1} / {all.length} · <bdi lang={post.language}>{post.caption}</bdi></p>
+          <p className="sr-only" role="status"><bdi>{brand.name}</bdi> · {index + 1} / {all.length} · {post.title[lang]} · <bdi lang={post.language}>{post.caption}</bdi></p>
           <div className={styles.sheet}>
             <div key={post.source} className={styles.copy}>
+              <div className={styles.intro}>
+                <h3>{post.title[lang]}</h3>
+                <p>{post.note[lang]}</p>
+              </div>
               <p className={styles.byline}><PenLine size={17} aria-hidden="true" />{t('My caption', 'النص اللي كتبته')}</p>
               <blockquote className={post.language === 'ar' ? arabic.className : ''} lang={post.language} dir={post.language === 'ar' ? 'rtl' : 'ltr'} cite={post.source}>
                 <strong>{opening}</strong>{body.length > 0 && '\n' + body.join('\n')}

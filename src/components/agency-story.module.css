@@ -79,17 +79,21 @@
 .pager strong { color: var(--text); }
 .pager button { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); transition: background .2s, color .2s; }
 .pager button:hover { color: var(--bg); background: var(--ink); }
-.sheet { display: grid; grid-template-columns: minmax(0,1fr) 36%; gap: 6%; align-items: center; padding-top: clamp(24px, 2vw, 36px); }
-.copy { animation: turn .5s var(--ease); }
+.sheet { container-type: inline-size; display: grid; grid-template-columns: minmax(0,1fr) 36%; gap: 6%; align-items: center; padding-top: clamp(24px, 2vw, 36px); }
+.copy { display: flex; flex-direction: column; gap: 16px; animation: turn .5s var(--ease); }
+.intro h3 { font: italic 400 clamp(1.5rem, 2.1vw, 2.125rem)/1.18 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
+.intro h3:lang(ar) { font-size: clamp(1.25rem, 1.65vw, 1.75rem); font-style: normal; line-height: 1.5; letter-spacing: 0; }
+.intro p { margin-top: 6px; color: var(--muted); font-size: 1rem; line-height: 1.6; text-wrap: balance; }
+.intro p:lang(ar) { line-height: 1.8; }
 @keyframes turn { from { opacity: .25; translate: 0 12px; } }
-.byline { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--fs-small); font-weight: 600; }
+.byline { margin-top: 12px; display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--fs-small); font-weight: 600; }
 .byline:lang(en) { text-transform: uppercase; letter-spacing: .1em; font-size: .8125rem; }
 .byline::after { content: ''; height: 1px; flex: 1; background: var(--thread); }
-.sheet blockquote { font-size: clamp(1rem, 1.23vw, 1.1875rem); white-space: pre-line; line-height: 1.9; margin-block: 16px; text-wrap: pretty; }
+.sheet blockquote { font-size: clamp(1rem, 1.23vw, 1.1875rem); white-space: pre-line; line-height: 1.9; text-wrap: pretty; }
 .sheet blockquote strong { font-weight: 600; color: var(--ink); }
-.original { width: fit-content; min-height: 44px; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--thread); }
+.original { margin-top: 8px; width: fit-content; min-height: 44px; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--thread); }
 .original:hover { text-decoration-color: currentColor; }
-.art { min-width: 0; }
+.art { min-width: 0; width: min(100%, 288px); justify-self: center; }
 .print { display: block; width: 100%; cursor: zoom-in; }
 .print img { width: 100%; border: 5px solid var(--card); outline: 1px solid var(--line); box-shadow: 0 6px 18px #2218171a; animation: turn .4s var(--ease); transition: transform .3s var(--ease); }
 .print span { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: var(--fs-small); font-weight: 500; color: var(--muted); }
@@ -100,6 +104,13 @@
 .sequence img { width: 100%; }
 .sequence button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sequence button:focus-visible { outline: 3px dashed var(--text); outline-offset: 4px; }
+/* Keep a series beside the print when both fit without shrinking it below 200px. */
+@container (min-width: 724px) {
+  .art:has(.sequence) { width: 100%; display: flex; align-items: center; gap: 16px; }
+  .print { min-width: 0; }
+  .sequence { flex: none; flex-direction: column; gap: 14px; margin-top: 0; }
+  .sequence button { width: 44px; }
+}
 .others {
   display: grid;
   grid-template-columns: 32% 1fr;
@@ -229,7 +240,9 @@
   .pager span { font-size: var(--fs-label); }
   .pager { margin-inline-start: auto; gap: 5px; }
   .pager button { width: 44px; height: 44px; }
-  .sheet blockquote { margin-block: 8px 4px; }
+  .copy { gap: 10px; }
+  .byline, .original { margin-top: 0; }
+  .intro p { font-size: .9375rem; }
   .toolbar time { font-size: .8125rem; }
 }
 @media (max-width: 560px) {

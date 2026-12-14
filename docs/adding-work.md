@@ -13,7 +13,9 @@ Use [Zero to One](../src/lib/agencies.ts) as the reference. Keep one Work projec
 - For this caption reader only, public post previews are context for the writing. Store optimized local WebP copies under `public/images/<agency>/` without altering the artwork. Never depend on expiring CDN links. Use original exports for the existing galleries as described below. Credit Shimaa for copy, not graphic design.
 - Run the checks in section 6. Test brand buttons, post selection, keyboard operation, original links, both directions, mobile, desktop and reduced motion. Regenerate social cards using section 7.
 
-The reader emphasizes the first line up to the original newline. Preserve the source line breaks, including for a long opening that wraps on a phone. Check the publication date under the brand name, the original link below the copy, the full artwork and its enlargement control. For multi-post brands, test each thumbnail as well as the global pager.
+Add a short bilingual `title` and `note` for each publication. These are portfolio commentary above “My caption”. The note should point out one writing choice visible in the post, such as how its opening question connects to the invitation at the end. Keep it separate from the original caption. Avoid claims about client briefs, outcomes or design work.
+
+The reader emphasizes the first line up to the original newline. Preserve the source line breaks, including for a long opening that wraps on a phone. Check the publication date under the brand name, the original link below the copy, the full artwork and its enlargement control. For multi-post brands, test each thumbnail as well as the global pager. Check that the thumbnail strip sits beside the print when the reader has at least 724 px of inner width and below it on narrower layouts.
 
 ### Zero to One source notes (December 2026)
 
