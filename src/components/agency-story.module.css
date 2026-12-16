@@ -100,7 +100,7 @@
 .print:hover img { transform: translateY(-3px); }
 .print:hover span { color: var(--ink); }
 .sequence { margin-top: 16px; justify-content: center; flex-wrap: wrap; gap: 10px; }
-.sequence button { width: min(44px, 27%); border-radius: 4px; overflow: hidden; }
+.sequence button { width: min(44px, 25% - 8px); border-radius: 4px; overflow: hidden; }
 .sequence img { width: 100%; }
 .sequence button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sequence button:focus-visible { outline: 3px dashed var(--text); outline-offset: 4px; }

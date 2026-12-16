@@ -8,14 +8,14 @@ A new Facebook post usually becomes one more design inside an existing series.
 
 Use [Zero to One](../src/lib/agencies.ts) as the reference. Keep one Work project per agency, under the existing social copy filter (internal key `design`). Add the agency page in `brandPages`, a square cover, and an `agency` entry in `projects`. Follow the existing field formatting for the social card generator. Its Work card and social card both use the first published preview of the first three brands, with the agency mark.
 
-- Check the public post, page name and author ID. For `/<page-id>/posts/<post-id>/` links, verify the page ID and compare the post ID with `story_fbid` on query-based links. Ignore tracking parameters. Keep the publication URL, original caption including emoji and line breaks, ISO date, language, local preview and descriptive alt text in both languages. Interface text is translated. The caption stays in its original language.
+- Check the public post, page name and author ID. For `/<page-id>/posts/<post-id>/` links, verify the page ID and compare the post ID with `story_fbid` on query-based links. Ignore tracking parameters. A `pfbid…` link and a numeric link can point to the same post, and the build cannot match them, so also compare the date, caption and artwork with the brand’s existing posts. Keep the publication URL, original caption including emoji and line breaks, ISO date, language, local preview and descriptive alt text in both languages. Interface text is translated. The caption stays in its original language.
 - Group posts under the verified brand in reading order. Provide the display name, short node label, decorative tint, page and local logo. Use `otherAccounts` for confirmed accounts without samples. A logo is optional there. Never associate a post by list order.
 - For this caption reader only, public post previews are context for the writing. Store optimized local WebP copies under `public/images/<agency>/` without altering the artwork. Never depend on expiring CDN links. Use original exports for the existing galleries as described below. Credit Shimaa for copy, not graphic design.
 - Run the checks in section 6. Test brand buttons, post selection, keyboard operation, original links, both directions, mobile, desktop and reduced motion. Regenerate social cards using section 7.
 
 Add a short bilingual `title` and `note` for each publication. These are portfolio commentary above “My caption”. The note should point out one writing choice visible in the post, such as how its opening question connects to the invitation at the end. Keep it separate from the original caption. Avoid claims about client briefs, outcomes or design work.
 
-The reader emphasizes the first line up to the original newline. Preserve the source line breaks, including for a long opening that wraps on a phone. Check the publication date under the brand name, the original link below the copy, the full artwork and its enlargement control. For multi-post brands, test each thumbnail as well as the global pager. Check that the thumbnail strip sits beside the print when the reader has at least 724 px of inner width and below it on narrower layouts.
+The reader emphasizes the first line up to the original newline. Preserve the source line breaks, including for a long opening that wraps on a phone. Check the publication date under the brand name, the original link below the copy, the full artwork and its enlargement control. For multi-post brands, test each thumbnail as well as the global pager. Check that the thumbnail strip sits beside the print when the reader has at least 724 px of inner width and below it on narrower layouts. The strip fits four thumbnails per row; check how it wraps from the fifth post onwards.
 
 ### Zero to One source notes (December 2026)
 
@@ -23,7 +23,9 @@ The first eight submitted links gave seven posts. Entries 3 and 4 have identical
 
 [I-Swim Academy’s first competition post](https://www.facebook.com/100063707783155/posts/1840649521401956/) was published on 12 December 2026. The full Arabic caption has five numbered points and two closing lines after the advice to parents. The metadata preview cuts off at point four. Use the full post when checking the text. The published image is stored as `first-race.webp`. The existing `i-swim.webp` comes from the owner-supplied `Data/i-swim-academy-logo.png`.
 
-The nine links now represent eight publications across six selectable brands. كشري هند فرع فاقوس and FIT & LIFT GYM Quwaysna remain page links only. They do not increment the counters.
+[The pharmacy’s expiry-date post](https://www.facebook.com/61584348549250/posts/122153733015144951/) was published on 15 December 2026 and is the fourth post under the existing صيدلية دكتورة / نورهان حلمي node. The submitted share link redirects to this page ID and post ID. The metadata preview cuts off in the fourth line, so the caption comes from the full post, including the address and phone lines. The 1080 × 1350 single photo is stored at 600 × 750 as `expiry-date.webp`.
+
+The ten links now represent nine publications across six selectable brands. كشري هند فرع فاقوس and FIT & LIFT GYM Quwaysna remain page links only. They do not increment the counters.
 
 ## 1. Look at the new files
 
