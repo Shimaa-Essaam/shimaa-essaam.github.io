@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, Copy, Download, Mail, MapPin, MessageCircle, Phone
 import { contact, type Language } from '@/lib/content';
 import { asset, cvFile, pick } from '@/lib/site';
 import { LinkedinIcon } from './icons';
+import { Typed, Words } from './motion';
 
 const phoneHref = `tel:${contact.phone.replace(/\s/g, '')}`;
 const whatsappNumber = contact.phone.replace(/\D/g, '');
@@ -53,7 +54,7 @@ export function ContactPage({ lang }: { lang: Language }) {
     <section className="container contact-layout" aria-labelledby="contact-title">
       <div className="contact-intro">
         <p className="eyebrow"><span aria-hidden="true" />{t('DIRECT CONTACT', 'تواصل مباشر')}</p>
-        <h1 id="contact-title">{t('Start with', 'البداية')}<br /><em>{t('a quick hello.', 'بكلمة أهلًا.')}</em></h1>
+        <h1 id="contact-title"><Words text={t('Start with', 'البداية')} /><br /><Typed text={t('a quick hello.', 'بكلمة أهلًا.')} delay={380} /></h1>
         <p className="contact-lead">{t('A new role, a creative project, or an idea you want to bring to life. Tell me what you have in mind.', 'فرصة عمل، مشروع إبداعي، أو فكرة عايز تحوّلها لمحتوى. احكيلي إيه اللي في بالك.')}</p>
         <p className="availability"><span aria-hidden="true" />{t('OPEN TO EMPLOYMENT & FREELANCE', 'متاحة للوظائف والمشاريع المستقلة')}</p>
 

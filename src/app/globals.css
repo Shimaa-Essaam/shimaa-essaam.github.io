@@ -799,21 +799,125 @@ html[lang='ar'] .media-source-link, html[lang='ar'] .footer-cv { text-underline-
   .theme-toggle, .control-divider { display: none; }
 }
 
-/* 13. Motion: one orchestrated hero entrance, plus feedback on interaction. */
+/* 13. Motion ------------------------------------------------------------
+   Every effect starts from content already on the page and ends at its natural size, so nothing waits
+   for JavaScript and nothing shifts. The motion language is a writer's: lines are written, words settle,
+   pages turn. The themes themselves are never changed here, only the way one gives way to another. */
+@property --type { syntax: '<percentage>'; inherits: true; initial-value: 120%; }
+@property --tint { syntax: '<color>'; inherits: true; initial-value: #713447; }
+
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 /* Transform only: the portrait is the LCP element, and an opacity-0 start would delay it. */
 @keyframes portrait-rise { from { transform: translateY(18px) scale(0.975); } to { transform: none; } }
 @keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-.hero-copy > * { animation: rise 0.8s var(--ease) both; }
-.hero-copy > :nth-child(2) { animation-delay: 0.07s; }
-.hero-copy > :nth-child(3) { animation-delay: 0.13s; }
-.hero-copy > :nth-child(4) { animation-delay: 0.2s; }
-.hero-copy > :nth-child(n + 5) { animation-delay: 0.27s; }
-.hero-visual { animation: portrait-rise 0.95s 0.1s var(--ease) both; }
+@keyframes word-rise { from { opacity: 0; translate: 0 0.38em; } }
+@keyframes type { from { --type: 0%; } to { --type: 100%; } }
+@keyframes caret-on { from, to { opacity: 1; } }
+@keyframes caret-blink { 0%, 45% { opacity: 1; } 46%, 100% { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; translate: 0 28px; } }
+@keyframes curtain { from { clip-path: inset(100% 0 0 0 round var(--radius)); } to { clip-path: inset(0 0 0 0 round var(--radius)); } }
+@keyframes settle { from { scale: 1.07; } }
+@keyframes draw-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes drift { 50% { translate: 0 -7px; } }
+@keyframes spin { to { rotate: 1turn; } }
+@keyframes ping { from { box-shadow: 0 0 0 4px #7b936b22, 0 0 0 0 #5f7d4f70; } 70%, to { box-shadow: 0 0 0 4px #7b936b22, 0 0 0 11px #5f7d4f00; } }
+@keyframes quote-pop { from { opacity: 0; scale: 0.6; rotate: -8deg; } }
+@keyframes menu-in { from { opacity: 0; translate: 0 -8px; } }
+@keyframes icon-turn { from { opacity: 0; rotate: -90deg; } }
+
 .media-dialog[open], .appearance-dialog[open] { animation: modal-in 0.3s var(--ease) both; }
 .media-dialog[open]::backdrop { animation: fade-in 0.25s ease both; }
 .mobile-nav { animation: fade-in 0.2s ease both; }
+
+/* The current page's underline is one element, so it can glide between links during a page change. */
+.nav-ink { position: absolute; bottom: 3px; inset-inline: calc(50% - 14px); height: 3px; border-radius: 4px; background: currentColor; view-transition-name: nav-ink; }
+.desktop-nav > a[aria-current]::after { content: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: the eyebrow lines rise, the headline settles word by word, then the accent line is written. */
+  .hero-copy > * { animation: rise 0.8s var(--ease) both; }
+  .hero-copy > :nth-child(2) { animation-delay: 0.07s; }
+  .hero-copy > :nth-child(4) { animation-delay: 0.2s; }
+  .hero-copy > :nth-child(n + 5) { animation-delay: 0.27s; }
+  .hero-copy > h1 { animation: none; }
+  .hero-visual { animation: portrait-rise 0.95s 0.1s var(--ease) both; }
+
+  .word { display: inline-block; }
+  h1 .word { animation: word-rise 0.85s var(--ease) calc(var(--i) * 70ms + 80ms) backwards; }
+
+  /* The typed accent line clips its own real text, so it never changes size while it is written. */
+  .typed { position: relative; display: inline-block; animation: type calc(var(--steps) * 62ms) steps(var(--steps), end) var(--type-delay) backwards; }
+  html[lang='ar'] .typed { animation-timing-function: cubic-bezier(0.45, 0.1, 0.55, 0.95); }
+  .typed > span { display: inline-block; clip-path: inset(-0.3em calc(100% - var(--type)) -0.35em -0.15em); }
+  .typed:dir(rtl) > span { clip-path: inset(-0.3em -0.15em -0.35em calc(100% - var(--type))); }
+  .typed::after {
+    content: '';
+    position: absolute;
+    top: 0.12em;
+    bottom: 0.06em;
+    inset-inline-start: min(var(--type), 100%);
+    width: max(2px, 0.045em);
+    margin-inline-start: 0.04em;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    animation:
+      caret-on calc(var(--steps) * 62ms) var(--type-delay),
+      caret-blink 0.62s calc(var(--type-delay) + var(--steps) * 62ms) 3;
+  }
+
+  /* Below 350px the English hero line wraps, and a single-line wipe would cross both lines: it settles in instead. */
+  @media (max-width: 349px) {
+    .typed { animation: word-rise 0.85s var(--ease) var(--type-delay) backwards; }
+    .typed::after { content: none; }
+  }
+
+  /* Decorative details move gently and never carry information. */
+  .availability > span { animation: ping 2.8s ease-out 1.4s infinite; }
+  .orbit-label > span { animation: spin 26s linear infinite; }
+  .floating-note { animation: drift 7s ease-in-out 1.2s infinite; }
+  .note-spark { display: inline-block; animation: spin 18s linear infinite reverse; }
+  .handwritten path { stroke-dasharray: 1; animation: draw-line 1.2s var(--ease) 1.25s both; }
+  .capability-strip li + li::before { display: inline-block; transition: rotate 0.7s var(--ease); }
+  .capability-strip:hover li + li::before { rotate: 90deg; }
+
+  /* Sections arrive as they scroll in (see page-motion.tsx). Elements already on screen never re-hide. */
+  .reveal.in { animation: arrive 0.85s var(--ease) var(--d, 0ms) backwards; }
+  :is(.section-intro, .contact-band-inner).reveal.in { animation: none; }
+  :is(.section-intro, .contact-band-inner).in :is(.eyebrow, .section-description) { animation: arrive 0.8s var(--ease) var(--d, 0ms) backwards; }
+  .contact-band-inner.in .band-link { animation: arrive 0.8s var(--ease) 0.25s backwards; }
+  :is(.section-intro, .contact-band-inner).in h2 .word { animation: word-rise 0.8s var(--ease) calc(var(--d, 0ms) + var(--i) * 55ms + 60ms) backwards; }
+  .project-card.in .project-art { animation: curtain 1s var(--ease) var(--d, 0ms) backwards; }
+  .project-card.in .project-art > :first-child { animation: settle 1.3s var(--ease) var(--d, 0ms) backwards; }
+  .design-item.in .design-open, .reel-item.in .reel { animation: curtain 0.9s var(--ease) var(--d, 0ms) backwards; }
+  .design-item.in .design-open img, .reel-item.in .reel img { animation: settle 1.2s var(--ease) var(--d, 0ms) backwards; }
+  .teaser-quote.in > span { display: inline-block; animation: quote-pop 0.9s var(--ease) 0.25s backwards; }
+
+  /* Small responses to the pointer. */
+  .text-link { position: relative; }
+  .text-link::after { content: ''; position: absolute; inset-inline: 0; bottom: 5px; height: 1px; background: currentColor; scale: 0 1; transform-origin: left; transition: scale 0.4s var(--ease); }
+  .text-link:dir(rtl)::after { transform-origin: right; }
+  .text-link:hover::after { scale: 1 1; }
+  .button svg, .published-link svg, .contact-detail > svg { transition: translate 0.3s var(--ease); }
+  .button:hover .lucide-arrow-up-right, .published-link:hover .lucide-arrow-up-right, a.contact-detail:hover .lucide-arrow-up-right { translate: 2px -2px; }
+  :is(.button, .published-link, a.contact-detail):dir(rtl):hover .lucide-arrow-up-right { translate: -2px -2px; }
+  .button:hover .lucide-download { translate: 0 2px; }
+  .next-project svg { transition: translate 0.35s var(--ease); }
+  .next-project a:hover svg { translate: 6px 0; }
+  .next-project a:dir(rtl):hover svg { translate: -6px 0; }
+  .back-link svg { transition: translate 0.3s var(--ease); }
+  .back-link:hover svg { translate: -4px 0; }
+  .back-link:dir(rtl):hover svg { translate: 4px 0; }
+  .filter-bar button:active, .appearance-palettes button:active, .appearance-modes button:active { scale: 0.97; }
+  .appearance-modes button { transition: background 0.3s, box-shadow 0.3s; }
+  .mobile-nav a { animation: menu-in 0.45s var(--ease) backwards; }
+  .mobile-nav a:nth-child(2) { animation-delay: 40ms; }
+  .mobile-nav a:nth-child(3) { animation-delay: 80ms; }
+  .mobile-nav a:nth-child(4) { animation-delay: 120ms; }
+  .menu-button svg { animation: icon-turn 0.3s var(--ease); }
+}
 
 @media (hover: hover) and (pointer: fine) {
   .button:hover { transform: translateY(-3px); }
@@ -825,9 +929,57 @@ html[lang='ar'] .media-source-link, html[lang='ar'] .footer-cv { text-underline-
   .design-open:hover .design-zoom { background: var(--accent); color: var(--bg); }
 }
 
+/* Page changes. React's <ViewTransition> (motion.tsx) tags page content; links say which way the visitor
+   is travelling. The header and the floating contact link stay put, and the page stays clickable. */
+::view-transition { pointer-events: none; }
+.header { view-transition-name: site-header; }
+.floating-whatsapp { view-transition-name: quick-contact; }
+::view-transition-group(site-header), ::view-transition-group(quick-contact) { animation: none; z-index: 50; }
+::view-transition-old(site-header), ::view-transition-old(quick-contact) { display: none; }
+::view-transition-new(site-header), ::view-transition-new(quick-contact) { animation: none; }
+::view-transition-group(nav-ink) { z-index: 51; animation-duration: 0.55s; animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; translate: 0 16px; } }
+@keyframes page-slide-out { to { opacity: 0; translate: var(--slide) 0; } }
+@keyframes page-slide-in { from { opacity: 0; translate: var(--slide) 0; } }
+::view-transition-old(.page) { animation: page-out 0.15s ease-in both; }
+::view-transition-new(.page) { animation: page-in 0.55s var(--ease) 0.12s both; }
+::view-transition-old(.nav-forward) { --slide: -40px; animation: page-slide-out 0.16s ease-in both; }
+::view-transition-new(.nav-forward) { --slide: 40px; animation: page-slide-in 0.55s var(--ease) 0.13s both; }
+::view-transition-old(.nav-back) { --slide: 40px; animation: page-slide-out 0.16s ease-in both; }
+::view-transition-new(.nav-back) { --slide: -40px; animation: page-slide-in 0.55s var(--ease) 0.13s both; }
+/* Arabic reads right to left, so going forward travels the other way. */
+:root[dir='rtl']::view-transition-old(.nav-forward), :root[dir='rtl']::view-transition-new(.nav-back) { --slide: 40px; }
+:root[dir='rtl']::view-transition-new(.nav-forward), :root[dir='rtl']::view-transition-old(.nav-back) { --slide: -40px; }
+
+/* Filtering Work: remaining cards glide to their new places, others fade. */
+@keyframes card-in { from { opacity: 0; scale: 0.96; } }
+::view-transition-group(.card-move) { animation-duration: 0.5s; animation-timing-function: var(--ease); }
+::view-transition-old(.card-out) { animation: page-out 0.2s ease-in both; }
+::view-transition-new(.card-in) { animation: card-in 0.45s var(--ease) 0.12s both; }
+
+/* English ⇄ Arabic is a full page load between two documents; the browser crossfades it. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+/* Theme and palette changes open as a circle from the control that was pressed (appearance-motion.ts).
+   The Zero to One artwork grows into the lightbox the same way. Neither borrows the page's named parts. */
+@keyframes theme-open { from { clip-path: circle(0 at var(--vt-x) var(--vt-y)); } to { clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y)); } }
+:is(.theme-shift, .artwork-shift) :is(.header, .floating-whatsapp, .nav-ink) { view-transition-name: none; }
+.theme-shift img { view-transition-name: none !important; }
+.theme-shift::view-transition-old(root) { animation: none; }
+.theme-shift::view-transition-new(root) { animation: theme-open 0.7s var(--ease) both; }
+.artwork-shift::view-transition-group(artwork) { animation-duration: 0.5s; animation-timing-function: var(--ease); }
+.artwork-shift::view-transition-old(root), .artwork-shift::view-transition-new(root) { animation-duration: 0.3s; }
+.artwork-shift :is(.media-dialog[open], .media-dialog[open]::backdrop) { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 /* Diagonal "open" arrows point toward the reading direction in Arabic. */
@@ -837,6 +989,9 @@ html[dir='rtl'] .text-link:hover .lucide-arrow-up-right { transform: scaleX(-1) 
 /* Agency case study cover */
 .agency-fan { position: absolute; inset: 0; display: grid; place-items: center; }
 .agency-fan img { grid-area: 1/1; width: 39%; border: 5px solid var(--card); box-shadow: 0 8px 24px #22152033; transition: transform .45s var(--ease); }
+/* On hover the fan opens a little, like prints spread on a desk. */
+.project-card:hover .agency-fan img:first-child { transform: translate(-70%, 6%) rotate(-17deg); }
+.project-card:hover .agency-fan img:nth-child(3) { transform: translate(70%, 6%) rotate(17deg); }
 .agency-fan img:first-child { transform: translate(-62%, 5%) rotate(-13deg); }
 .agency-fan img:nth-child(2) { z-index: 1; transform: translateY(-6%); }
 .agency-fan img:nth-child(3) { transform: translate(62%, 5%) rotate(13deg); }

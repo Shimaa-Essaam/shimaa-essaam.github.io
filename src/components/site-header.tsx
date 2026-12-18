@@ -4,15 +4,16 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
 import { applyAppearance, palettes, readAppearance } from '@/lib/appearance';
+import { withAppearanceTransition } from '@/lib/appearance-motion';
 import type { Language } from '@/lib/content';
 import { asset, navigation, otherLanguage, parsePathname, pick, route } from '@/lib/site';
 import { AppearancePanel } from './appearance-panel';
 import { Wordmark } from './wordmark';
 
-function toggleTheme() {
+function toggleTheme(origin: Element) {
   const current = readAppearance();
   const next = { ...current, mode: current.mode === 'dark' ? ('light' as const) : ('dark' as const), background: undefined };
-  applyAppearance(next, palettes);
+  withAppearanceTransition(() => applyAppearance(next, palettes), origin);
   try {
     localStorage.setItem('shimaa-theme', next.mode);
     localStorage.setItem('shimaa-appearance', JSON.stringify(next));
@@ -36,10 +37,14 @@ export function SiteHeader({ lang }: { lang: Language }) {
     return () => window.removeEventListener('keydown', close);
   }, [menuOpen]);
 
+  const current = navigation.findIndex((item) => item.key === page);
   const links = (onNavigate?: () => void) =>
-    navigation.map((item) => (
-      <Link key={item.key} href={route(lang, item.path)} aria-current={page === item.key ? 'page' : undefined} onClick={onNavigate}>
+    navigation.map((item, index) => (
+      <Link key={item.key} href={route(lang, item.path)} aria-current={page === item.key ? 'page' : undefined} onClick={onNavigate}
+        transitionTypes={[index < current ? 'nav-back' : 'nav-forward']}>
         {item.label[lang]}
+        {/* One named underline, so it glides from the old page's link to the new one. */}
+        {!onNavigate && page === item.key && <span className="nav-ink" aria-hidden="true" />}
         {onNavigate && <ArrowUpRight size={19} aria-hidden="true" />}
       </Link>
     ));
@@ -55,7 +60,7 @@ export function SiteHeader({ lang }: { lang: Language }) {
             {target === 'ar' ? 'العربية' : 'English'}
           </a>
           <span className="control-divider" aria-hidden="true" />
-          <button type="button" className="icon-button theme-toggle" onClick={toggleTheme} aria-label={t('Toggle light and dark appearance', 'تبديل الوضع الفاتح والداكن')}>
+          <button type="button" className="icon-button theme-toggle" onClick={(event) => toggleTheme(event.currentTarget)} aria-label={t('Toggle light and dark appearance', 'تبديل الوضع الفاتح والداكن')}>
             <Moon className="moon-icon" size={19} aria-hidden="true" />
             <Sun className="sun-icon" size={19} aria-hidden="true" />
           </button>

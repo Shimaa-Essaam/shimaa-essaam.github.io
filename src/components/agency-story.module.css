@@ -19,7 +19,7 @@
 .story .header h1:lang(en) em { font-style: italic; color: var(--ink); }
 .header > p { max-width: 38ch; font-size: clamp(1rem, 1.34vw, 1.3rem); color: var(--muted); padding-bottom: 4px; text-wrap: balance; }
 .story :global(.eyebrow) { color: var(--ink); }
-.spread { display: grid; grid-template-columns: 39% minmax(0,1fr); align-items: start; --wash: color-mix(in srgb, var(--tint) 16%, var(--bg)); padding-block: 14px 40px; }
+.spread { transition: --tint .8s ease; display: grid; grid-template-columns: 39% minmax(0,1fr); align-items: start; --wash: color-mix(in srgb, var(--tint) 16%, var(--bg)); padding-block: 14px 40px; }
 
 /* Brand constellation */
 .map { position: relative; margin-block: clamp(20px, 2.5vw, 42px); aspect-ratio: 1; isolation: isolate; background: radial-gradient(circle at center, var(--wash), transparent 68%); }
@@ -80,12 +80,12 @@
 .pager button { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); transition: background .2s, color .2s; }
 .pager button:hover { color: var(--bg); background: var(--ink); }
 .sheet { container-type: inline-size; display: grid; grid-template-columns: minmax(0,1fr) 36%; gap: 6%; align-items: center; padding-top: clamp(24px, 2vw, 36px); }
-.copy { display: flex; flex-direction: column; gap: 16px; animation: turn .5s var(--ease); }
+.copy { display: flex; flex-direction: column; gap: 16px; }
 .intro h3 { font: italic 400 clamp(1.5rem, 2.1vw, 2.125rem)/1.18 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
 .intro h3:lang(ar) { font-size: clamp(1.25rem, 1.65vw, 1.75rem); font-style: normal; line-height: 1.5; letter-spacing: 0; }
 .intro p { margin-top: 6px; color: var(--muted); font-size: 1rem; line-height: 1.6; text-wrap: balance; }
 .intro p:lang(ar) { line-height: 1.8; }
-@keyframes turn { from { opacity: .25; translate: 0 12px; } }
+
 .byline { margin-top: 12px; display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--fs-small); font-weight: 600; }
 .byline:lang(en) { text-transform: uppercase; letter-spacing: .1em; font-size: .8125rem; }
 .byline::after { content: ''; height: 1px; flex: 1; background: var(--thread); }
@@ -95,7 +95,7 @@
 .original:hover { text-decoration-color: currentColor; }
 .art { min-width: 0; width: min(100%, 288px); justify-self: center; }
 .print { display: block; width: 100%; cursor: zoom-in; }
-.print img { width: 100%; border: 5px solid var(--card); outline: 1px solid var(--line); box-shadow: 0 6px 18px #2218171a; animation: turn .4s var(--ease); transition: transform .3s var(--ease); }
+.print img { width: 100%; border: 5px solid var(--card); outline: 1px solid var(--line); box-shadow: 0 6px 18px #2218171a; transition: transform .3s var(--ease); }
 .print span { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: var(--fs-small); font-weight: 500; color: var(--muted); }
 .print:hover img { transform: translateY(-3px); }
 .print:hover span { color: var(--ink); }
@@ -270,4 +270,57 @@
   .paper { padding-block: 22px; }
   .sheet { padding-top: 22px; }
   .toolbar { padding-bottom: 14px; }
+}
+
+
+/* Motion -----------------------------------------------------------------
+   The constellation breathes slowly; choosing a brand draws its thread; turning a post lays the next
+   print down from the side the reader is heading and writes its title again. */
+/* A title being written can't be half-selected. */
+.typing { user-select: none; }
+.caret { display: inline-block; position: relative; width: 0; height: 1em; vertical-align: -.12em; }
+.caret::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: .03em; width: 2px; border-radius: 2px; background: var(--ink); animation: blink .9s step-end infinite; }
+.unwritten { color: transparent; }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes orbit-turn { to { rotate: 1turn; } }
+@keyframes twinkle { 50% { opacity: .35; } }
+@keyframes node-in { from { opacity: 0; scale: .7; } }
+@keyframes label-in { from { opacity: 0; } }
+@keyframes ripple { from { opacity: .7; scale: 1; } to { opacity: 0; scale: 1.45; } }
+@keyframes line-in { from { opacity: 0; translate: calc(var(--turn, 0) * var(--flip, 1) * 14px) 10px; } }
+@keyframes print-in { from { opacity: 0; translate: calc(var(--turn, 0) * var(--flip, 1) * 34px) 10px; rotate: calc(var(--turn, 0) * var(--flip, 1) * 3deg); } }
+@keyframes count-in { from { opacity: 0; translate: 0 calc(var(--turn, 1) * 6px + 2px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .root svg:first-child text { transform-box: view-box; transform-origin: 80px 80px; animation: orbit-turn 120s linear infinite; }
+  .orbit circle:nth-of-type(2) { transform-box: view-box; transform-origin: 48px 46px; animation: orbit-turn 160s linear infinite reverse; }
+  .comet { transform-box: view-box; transform-origin: 48px 46px; animation: orbit-turn 42s linear infinite; }
+  .sparks { animation: twinkle 5s ease-in-out infinite; }
+  .nodes .badge { animation: node-in .75s var(--ease) calc(var(--i) * 80ms + .15s) backwards; }
+  .nodes bdi { animation: label-in .6s ease calc(var(--i) * 80ms + .4s) backwards; }
+  .nodes button:hover .badge { scale: 1.06; }
+
+  .sheet:dir(rtl) { --flip: -1; }
+  .copy > * { animation: line-in .6s var(--ease) backwards; }
+  .copy > :nth-child(2) { animation-delay: 60ms; }
+  .copy > :nth-child(3) { animation-delay: 110ms; }
+  .copy > :nth-child(4) { animation-delay: 160ms; }
+  .print img { animation: print-in .65s var(--ease) backwards; }
+  .pager strong { display: inline-block; animation: count-in .4s var(--ease); }
+  .pager button svg { transition: translate .25s var(--ease); }
+  .pager button:first-child:hover svg { translate: -2px 0; }
+  .pager button:last-child:hover svg { translate: 2px 0; }
+  .pager:dir(rtl) button:first-child:hover svg { translate: 2px 0; }
+  .pager:dir(rtl) button:last-child:hover svg { translate: -2px 0; }
+  .sequence button { transition: translate .25s var(--ease), outline-offset .3s var(--ease); }
+  .sequence button:hover { translate: 0 -2px; }
+  .print span svg { transition: scale .3s var(--ease); }
+  .print:hover span svg { scale: 1.15; }
+}
+/* The chosen brand sends out one soft ring, where the brands sit on a circle. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1001px), (prefers-reduced-motion: no-preference) and (max-width: 560px) {
+  .nodes button[aria-pressed=true]::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ink); pointer-events: none; animation: ripple 1s ease-out forwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caret { display: none; }
 }

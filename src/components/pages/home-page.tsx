@@ -6,6 +6,7 @@ import { brandPages } from '@/lib/sources';
 import { asset, cvFile, pick, route } from '@/lib/site';
 import { ReelTile } from '../media-viewer';
 import { ProjectCard } from '../project-card';
+import { Typed, Words } from '../motion';
 import { ContactBand, SectionIntro } from '../sections';
 
 const featured = ['zero-to-one', 'creativo-reels', 'spanish-social-content', 'language-audience-research'];
@@ -20,9 +21,9 @@ export function HomePage({ lang }: { lang: Language }) {
           <p className="availability"><span aria-hidden="true" />{t('OPEN TO OPPORTUNITIES & FREELANCE', 'متاحة لفرص العمل والمشاريع المستقلة')}</p>
           <p className="hero-intro">{t('HELLO, I’M SHIMAA.', 'أهلًا، أنا شيماء.')}</p>
           <h1 id="hero-title">
-            {t('Good stories.', 'حكايات قريبة.')}
+            <Words text={t('Good stories.', 'حكايات قريبة.')} from={2} />
             <br />
-            <em>{t('Real connection.', 'ومحتوى يوصّل.')}</em>
+            <Typed text={t('Real connection.', 'ومحتوى يوصّل.')} delay={620} />
           </h1>
           <p className="hero-description">{t('I turn ideas into scripts, social content, and videos that speak your audience’s language.', 'بحوّل الأفكار لسكريبتات ومحتوى سوشيال وفيديوهات تتكلم بلغة جمهورك.')}</p>
           <div className="hero-actions">
@@ -52,7 +53,7 @@ export function HomePage({ lang }: { lang: Language }) {
           </div>
           <span className="handwritten" aria-hidden="true">
             {t('a little more human.', 'بلمسة أقرب.')}
-            <svg viewBox="0 0 100 40"><path d="M4 8 Q35 38 88 15 M77 10 L90 15 L82 25" /></svg>
+            <svg viewBox="0 0 100 40"><path pathLength={1} d="M4 8 Q35 38 88 15 M77 10 L90 15 L82 25" /></svg>
           </span>
         </div>
       </section>

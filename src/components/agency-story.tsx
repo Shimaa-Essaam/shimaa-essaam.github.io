@@ -2,7 +2,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, PenLine } from 'lucide-react';
 import { Readex_Pro } from 'next/font/google';
 import type { Agency } from '@/lib/agencies';
@@ -25,6 +26,32 @@ function point(index: number, count: number) {
   };
 }
 
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const graphemes = (text: string) =>
+  typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(part => part.segment) : Array.from(text);
+
+/**
+ * When a reader turns to another post, its title is written out again. The whole title is always in the
+ * heading, so its wrapping never changes and screen readers hear it at once; the unwritten part is only
+ * transparent until the caret reaches it. Whole graphemes keep Arabic letters and emoji intact.
+ */
+function TypedTitle({ text, animate }: { text: string; animate: boolean }) {
+  const parts = useMemo(() => graphemes(text), [text]);
+  const [count, setCount] = useState<number | null>(() => (animate && !reducedMotion() ? 0 : null));
+  useEffect(() => {
+    if (count === null) return;
+    const delay = Math.max(14, Math.min(36, 850 / parts.length));
+    const timer = setTimeout(() => setCount(count >= parts.length ? null : count + 1), count === 0 ? 120 : delay);
+    return () => clearTimeout(timer);
+  }, [count, parts.length]);
+  if (count === null) return <h3>{text}</h3>;
+  return (
+    <h3 className={styles.typing}>
+      {parts.slice(0, count).join('')}<span className={styles.caret} aria-hidden="true" /><span className={styles.unwritten}>{parts.slice(count).join('')}</span>
+    </h3>
+  );
+}
+
 function Branches({ count, selected }: { count: number; selected: number }) {
   const points = Array.from({ length: count }, (_, i) => point(i, count));
   const { x, y } = points[selected];
@@ -34,10 +61,11 @@ function Branches({ count, selected }: { count: number; selected: number }) {
         <circle cx="48" cy="46" r="37" />
         <circle cx="48" cy="46" r="31" strokeDasharray="1 5" />
         {points.map((p, i) => <path key={i} d={`M48 46 L${p.x} ${p.y}`} />)}
+        <circle className={styles.comet} cx="48" cy="9" r=".75" fill="currentColor" stroke="none" />
         <path key={selected} className={`${styles.trace} ${styles.connector}`}
           d={`M48 46 L${x} ${y} A37 37 0 0 ${y < 46 ? 1 : 0} 84.33 39 H100`} />
         <path key={`spoke-${selected}`} className={`${styles.trace} ${styles.spoke}`} d={`M48 46 L${x} ${y}`} />
-        <g fill="currentColor" stroke="none">
+        <g className={styles.sparks} fill="currentColor" stroke="none">
           <circle className={styles.connector} cx="84.33" cy="39" r=".9" />
           <circle cx="48" cy="15" r=".8" />
           <path d="M13 18 Q13 22 17 22 Q13 22 13 26 Q13 22 9 22 Q13 22 13 18 M77 76 Q77 79 80 79 Q77 79 77 82 Q77 79 74 79 Q77 79 77 76" />
@@ -74,13 +102,37 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
     };
   }, []);
 
-  const [index, select] = useState(0);
+  const [index, setIndex] = useState(0);
+  // Which way the reader last turned (1 forward, -1 back), and whether the visitor has turned at all.
+  const [turn, setTurn] = useState(0);
+  const select = (next: number) => {
+    if (next === index) return;
+    setTurn(next > index ? 1 : -1);
+    setIndex(next);
+  };
   const showArtwork = useArtworkPreview();
   const post = all[index];
   const [opening, ...body] = post.caption.split('\n');
   const brand = brands.find(item => item.posts.includes(post))!;
   const date = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
-  const step = (delta: number) => select((index + delta + all.length) % all.length);
+  const step = (delta: number) => {
+    setTurn(delta);
+    setIndex((index + delta + all.length) % all.length);
+  };
+
+  /** The print grows into the lightbox where the browser supports view transitions. */
+  function enlarge(event: MouseEvent<HTMLButtonElement>) {
+    const print = event.currentTarget.querySelector('img');
+    const open = (morph: boolean) => showArtwork(post.preview, post.alt[lang], post.source, morph);
+    if (!print || !document.startViewTransition || reducedMotion()) return open(false);
+    print.style.viewTransitionName = 'artwork';
+    document.documentElement.classList.add('artwork-shift');
+    const transition = document.startViewTransition(() => {
+      print.style.viewTransitionName = '';
+      flushSync(() => open(true));
+    });
+    transition.finished.finally(() => document.documentElement.classList.remove('artwork-shift'));
+  }
 
   function chooseBrand(item: typeof brand) {
     if (item !== brand) select(all.indexOf(item.posts[0]));
@@ -92,7 +144,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
   return (
     <article ref={story} className={`container ${styles.story}`}>
       <div className={styles.kicker}>
-        <Link href={route(lang, 'work')} className="back-link"><ArrowLeft className="flip-rtl" size={17} aria-hidden="true" />{t('Back to all work', 'الرجوع لكل الأعمال')}</Link>
+        <Link href={route(lang, 'work')} className="back-link" transitionTypes={['nav-back']}><ArrowLeft className="flip-rtl" size={17} aria-hidden="true" />{t('Back to all work', 'الرجوع لكل الأعمال')}</Link>
         <p className="eyebrow">{project.subtitle[lang]}</p>
       </div>
       <header className={styles.header}>
@@ -117,7 +169,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
             {brands.map((item, i) => {
               const { x, y } = point(i, brands.length);
               return (
-                <button key={item.page} style={{ insetInlineStart: x + '%', top: y + '%' }} aria-pressed={item === brand} aria-controls="publication"
+                <button key={item.page} style={{ insetInlineStart: x + '%', top: y + '%', '--i': i } as CSSProperties} aria-pressed={item === brand} aria-controls="publication"
                   onClick={() => chooseBrand(item)}>
                   <span className={styles.badge}><img src={asset(item.logo)} width="112" height="112" alt="" /></span>
                   <bdi className={arabic.className}>{item.short}</bdi>
@@ -135,15 +187,15 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
             </div>
             <div className={styles.pager} role="group" aria-label={t('Browse all posts', 'تصفّح كل المنشورات')}>
               <button onClick={() => step(-1)} aria-label={t('Previous post', 'المنشور السابق')}><ArrowLeft className="flip-rtl" size={18} /></button>
-              <span dir="ltr"><strong>{String(index + 1).padStart(2, '0')}</strong> / {String(all.length).padStart(2, '0')}</span>
+              <span dir="ltr"><strong key={index}>{String(index + 1).padStart(2, '0')}</strong> / {String(all.length).padStart(2, '0')}</span>
               <button onClick={() => step(1)} aria-label={t('Next post', 'المنشور التالي')}><ArrowRight className="flip-rtl" size={18} /></button>
             </div>
           </div>
           <p className="sr-only" role="status"><bdi>{brand.name}</bdi> · {index + 1} / {all.length} · {post.title[lang]} · <bdi lang={post.language}>{post.caption}</bdi></p>
-          <div className={styles.sheet}>
+          <div className={styles.sheet} style={{ '--turn': turn } as CSSProperties}>
             <div key={post.source} className={styles.copy}>
               <div className={styles.intro}>
-                <h3>{post.title[lang]}</h3>
+                <TypedTitle text={post.title[lang]} animate={turn !== 0} />
                 <p>{post.note[lang]}</p>
               </div>
               <p className={styles.byline}><PenLine size={17} aria-hidden="true" />{t('My caption', 'النص اللي كتبته')}</p>
@@ -153,7 +205,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
               <a className={styles.original} href={post.source} {...external}>{t('Original on Facebook', 'المنشور على فيسبوك')} {open}</a>
             </div>
             <div className={styles.art}>
-              <button className={styles.print} onClick={() => showArtwork(post.preview, post.alt[lang], post.source)}
+              <button className={styles.print} onClick={enlarge}
                 aria-haspopup="dialog" aria-label={t('Enlarge artwork', 'تكبير الصورة')}>
                 <img key={post.preview} src={asset(post.preview)} width="600" height="750" alt={post.alt[lang]} />
                 <span><Maximize2 size={14} aria-hidden="true" />{t('Enlarge artwork', 'تكبير الصورة')}</span>

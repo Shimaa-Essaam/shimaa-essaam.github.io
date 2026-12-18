@@ -4,7 +4,7 @@ import { pick, route } from '@/lib/site';
 
 export function Wordmark({ lang }: { lang: Language }) {
   return (
-    <Link href={route(lang)} className="wordmark">
+    <Link href={route(lang)} className="wordmark" transitionTypes={['nav-back']}>
       <span className="monogram" aria-hidden="true">s.</span>
       <span>
         {pick(lang, 'Shimaa Essam', 'شيماء عصام')}

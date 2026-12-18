@@ -18,7 +18,7 @@ function deliverables(project: Project, lang: Language) {
 export function ProjectCard({ project, lang, priority = false, headingLevel = 3 }: { project: Project; lang: Language; priority?: boolean; headingLevel?: 2 | 3 }) {
   const Heading = `h${headingLevel}` as const;
   return (
-    <Link href={route(lang, `work/${project.slug}`)} className={`project-card ${project.color}`}>
+    <Link href={route(lang, `work/${project.slug}`)} className={`project-card ${project.color}`} transitionTypes={['nav-forward']}>
       <div className={`project-art ${project.category}`}>
         {project.agency ? (
           <div className="agency-fan" aria-hidden="true">

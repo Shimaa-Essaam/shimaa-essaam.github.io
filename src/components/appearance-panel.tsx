@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import { Check, Palette, RotateCcw, X } from 'lucide-react';
 import { applyAppearance, palettes, readAppearance, type Appearance } from '@/lib/appearance';
+import { withAppearanceTransition } from '@/lib/appearance-motion';
 import type { Language } from '@/lib/content';
 import { direction, pick } from '@/lib/site';
 
@@ -24,9 +25,11 @@ export function AppearancePanel({ lang }: { lang: Language }) {
   const preset = palettes.find((item) => item.id === settings.palette) || palettes[0];
   const currentAccent = settings.accent || preset.accent;
 
-  function update(next: Appearance) {
+  function update(next: Appearance, origin?: Element) {
     setSettings(next);
-    applyAppearance(next, palettes);
+    // Discrete choices animate; the color pickers fire continuously while dragging, so they apply directly.
+    if (origin) withAppearanceTransition(() => applyAppearance(next, palettes), origin);
+    else applyAppearance(next, palettes);
     try {
       localStorage.setItem('shimaa-theme', next.mode);
       localStorage.setItem('shimaa-appearance', JSON.stringify(next));
@@ -72,7 +75,7 @@ export function AppearancePanel({ lang }: { lang: Language }) {
 
           <div className="appearance-modes" role="group" aria-label={t('Color mode', 'وضع الألوان')}>
             {(['light', 'dark'] as const).map((mode) => (
-              <button type="button" key={mode} aria-pressed={settings.mode === mode} onClick={() => update({ ...settings, mode, background: undefined })}>
+              <button type="button" key={mode} aria-pressed={settings.mode === mode} onClick={(event) => update({ ...settings, mode, background: undefined }, event.currentTarget)}>
                 {mode === 'light' ? t('Light', 'فاتح') : t('Dark', 'داكن')}
               </button>
             ))}
@@ -82,7 +85,7 @@ export function AppearancePanel({ lang }: { lang: Language }) {
             <legend>{t('COLOR PALETTE', 'مجموعة الألوان')}</legend>
             <div className="appearance-palettes">
               {palettes.map((item) => (
-                <button type="button" key={item.id} aria-pressed={settings.palette === item.id} onClick={() => update({ mode: settings.mode, palette: item.id })}>
+                <button type="button" key={item.id} aria-pressed={settings.palette === item.id} onClick={(event) => update({ mode: settings.mode, palette: item.id }, event.currentTarget)}>
                   <span className="palette-preview" style={{ background: settings.mode === 'dark' ? item.dark : item.light }} aria-hidden="true">
                     <i style={{ background: item.accent }} />
                   </span>
@@ -96,7 +99,7 @@ export function AppearancePanel({ lang }: { lang: Language }) {
             <legend>{t('ACCENT', 'لون التمييز')}</legend>
             <div className="appearance-swatches">
               {accents.map((accent) => (
-                <button type="button" key={accent.color} style={{ background: accent.color, color: '#171717' }} aria-label={accent[lang]} aria-pressed={currentAccent === accent.color} onClick={() => update({ ...settings, accent: accent.color })}>
+                <button type="button" key={accent.color} style={{ background: accent.color, color: '#171717' }} aria-label={accent[lang]} aria-pressed={currentAccent === accent.color} onClick={(event) => update({ ...settings, accent: accent.color }, event.currentTarget)}>
                   {currentAccent === accent.color && <Check size={18} aria-hidden="true" />}
                 </button>
               ))}
@@ -110,7 +113,7 @@ export function AppearancePanel({ lang }: { lang: Language }) {
             <p>{t('Text colors adjust automatically for readability.', 'ألوان النص بتتظبط تلقائيًا عشان تفضل واضحة.')}</p>
           </details>
 
-          <button type="button" className="appearance-reset" onClick={() => update({ mode: settings.mode, palette: 'signature' })}>
+          <button type="button" className="appearance-reset" onClick={(event) => update({ mode: settings.mode, palette: 'signature' }, event.currentTarget)}>
             <RotateCcw size={16} aria-hidden="true" />{t('Reset palette', 'استعادة ألوان شيماء')}
           </button>
         </div>

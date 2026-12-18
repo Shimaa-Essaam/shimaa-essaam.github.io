@@ -7,6 +7,7 @@ import { brandPages } from '@/lib/sources';
 import { asset, pick, route } from '@/lib/site';
 import { DesignGallery, ReelTile } from '../media-viewer';
 import { ProjectCard } from '../project-card';
+import { Words } from '../motion';
 import { ContactBand, SectionIntro } from '../sections';
 
 function deliverableSummary(project: Project, lang: Language) {
@@ -28,9 +29,9 @@ export function ProjectPage({ project, lang }: { project: Project; lang: Languag
     <>
       {project.agency ? <AgencyStory project={project} agency={project.agency} lang={lang} /> : <article>
         <header className="container project-heading">
-          <Link href={route(lang, 'work')} className="back-link"><ArrowLeft className="flip-rtl" size={17} aria-hidden="true" />{t('Back to all work', 'الرجوع لكل الأعمال')}</Link>
+          <Link href={route(lang, 'work')} className="back-link" transitionTypes={['nav-back']}><ArrowLeft className="flip-rtl" size={17} aria-hidden="true" />{t('Back to all work', 'الرجوع لكل الأعمال')}</Link>
           <p className="eyebrow">{project.brand}<span className="inline-dot" aria-hidden="true" />{categories[project.category][lang]}</p>
-          <h1>{project.title[lang]}</h1>
+          <h1><Words text={project.title[lang]} /></h1>
           <p className="project-subtitle">{project.subtitle[lang]}</p>
           <dl className="project-meta">
             <div>
@@ -104,7 +105,7 @@ export function ProjectPage({ project, lang }: { project: Project; lang: Languag
       </article>}
 
       <nav className="container next-project" aria-label={t('Next project', 'المشروع التالي')}>
-        <Link href={route(lang, `work/${next.slug}`)}>
+        <Link href={route(lang, `work/${next.slug}`)} transitionTypes={['nav-forward']}>
           <small>{t('Next project', 'المشروع التالي')}</small>
           <span>{next.title[lang]}</span>
           <ArrowRight className="flip-rtl" size={28} aria-hidden="true" />

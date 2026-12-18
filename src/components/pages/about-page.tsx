@@ -4,6 +4,7 @@ import { ArrowUpRight, Download } from 'lucide-react';
 import { services, type Language } from '@/lib/content';
 import { brandPages } from '@/lib/sources';
 import { asset, cvFile, pick, route } from '@/lib/site';
+import { Typed, Words } from '../motion';
 import { ContactBand, SectionIntro } from '../sections';
 
 export function AboutPage({ lang }: { lang: Language }) {
@@ -30,7 +31,7 @@ export function AboutPage({ lang }: { lang: Language }) {
         </div>
         <div>
           <p className="eyebrow">{t('A LITTLE ABOUT ME', 'نبذة عنّي')}</p>
-          <h1 id="about-title">{t('Hi, I’m', 'أهلًا، أنا')}<br /><em>{t('Shimaa.', 'شيماء.')}</em></h1>
+          <h1 id="about-title"><Words text={t('Hi, I’m', 'أهلًا، أنا')} /><br /><Typed text={t('Shimaa.', 'شيماء.')} delay={380} /></h1>
           <p className="large-copy">{t('I find the story, shape the words, and bring the idea to life.', 'بلاقي الحكاية، وأصيغ الكلمات، وأحوّل الفكرة لمحتوى.')}</p>
           <p>{t('I’m a content creator based in Banha, Egypt. My work brings together social copy, scripts, and video editing, with a focus on clear messages and relatable ideas.', 'أنا صانعة محتوى من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.')}</p>
           <p>{t('My work in education and training took me from writing course promotions to scripting and editing short videos. I now write for several brands at Zero to One. I’m open to full-time roles and freelance projects.', 'في مجال التعليم والتدريب، كتبت إعلانات للكورسات وسكريبتات لفيديوهات قصيرة واشتغلت على مونتاجها. دلوقتي بكتب لبراندات مختلفة في وكالة Zero to One. متاحة لشغل بدوام كامل ومشاريع فريلانس.')}</p>

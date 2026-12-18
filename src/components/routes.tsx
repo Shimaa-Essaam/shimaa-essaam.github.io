@@ -7,6 +7,7 @@ import { asset, pick, route } from '@/lib/site';
 import { validateContent } from '@/lib/validate-content';
 import { ContactPage } from './contact-page';
 import { JsonLd } from './json-ld';
+import { PageTransition } from './motion';
 import { AboutPage } from './pages/about-page';
 import { HomePage } from './pages/home-page';
 import { ProjectPage } from './pages/project-page';
@@ -16,7 +17,7 @@ import { WorkPage } from './pages/work-page';
 
 export const homeMetadata = (lang: Language) => pageMetadata({ lang, path: '' });
 export function HomeRoute({ lang }: { lang: Language }) {
-  return <><JsonLd data={structuredData(lang, '')} /><HomePage lang={lang} /></>;
+  return <><JsonLd data={structuredData(lang, '')} /><PageTransition><HomePage lang={lang} /></PageTransition></>;
 }
 
 export const workMetadata = (lang: Language) =>
@@ -27,7 +28,7 @@ export const workMetadata = (lang: Language) =>
     description: pick(lang, 'Scripts, social copy, videos, and the thinking behind them.', 'سكريبتات ومنشورات وفيديوهات، والتفكير اللي وراهم.'),
   });
 export function WorkRoute({ lang }: { lang: Language }) {
-  return <><JsonLd data={structuredData(lang, 'work')} /><WorkPage lang={lang} /></>;
+  return <><JsonLd data={structuredData(lang, 'work')} /><PageTransition><WorkPage lang={lang} /></PageTransition></>;
 }
 
 export const aboutMetadata = (lang: Language) =>
@@ -42,7 +43,7 @@ export const aboutMetadata = (lang: Language) =>
     ),
   });
 export function AboutRoute({ lang }: { lang: Language }) {
-  return <><JsonLd data={structuredData(lang, 'about')} /><AboutPage lang={lang} /></>;
+  return <><JsonLd data={structuredData(lang, 'about')} /><PageTransition><AboutPage lang={lang} /></PageTransition></>;
 }
 
 export const contactMetadata = (lang: Language) =>
@@ -53,7 +54,7 @@ export const contactMetadata = (lang: Language) =>
     description: pick(lang, 'A new role, a creative project, or an idea you want to bring to life. Tell me what you have in mind.', 'فرصة عمل، مشروع إبداعي، أو فكرة عايز تحوّلها لمحتوى. احكيلي إيه اللي في بالك.'),
   });
 export function ContactRoute({ lang }: { lang: Language }) {
-  return <><JsonLd data={structuredData(lang, 'contact')} /><ContactPage lang={lang} /></>;
+  return <><JsonLd data={structuredData(lang, 'contact')} /><PageTransition><ContactPage lang={lang} /></PageTransition></>;
 }
 
 export type ProjectParams = { params: Promise<{ slug: string }> };
@@ -90,5 +91,5 @@ export async function ProjectRoute({ lang, params }: { lang: Language } & Projec
   }
   const project = findProject(slug);
   if (!project) notFound();
-  return <><JsonLd data={structuredData(lang, `work/${project.slug}`, project)} /><ProjectPage project={project} lang={lang} /></>;
+  return <><JsonLd data={structuredData(lang, `work/${project.slug}`, project)} /><PageTransition><ProjectPage project={project} lang={lang} /></PageTransition></>;
 }

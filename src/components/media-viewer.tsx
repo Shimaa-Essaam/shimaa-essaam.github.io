@@ -1,6 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Layers, Maximize2, Play, X } from 'lucide-react';
 import { durations, videoDetails, videoTitles, type Design, type Language } from '@/lib/content';
 import { designImage } from '@/lib/media';
@@ -9,7 +9,7 @@ import { asset, pick } from '@/lib/site';
 import { VideoPlayer } from './video-player';
 
 /** One frame the lightbox can show: a design, or one slide of a carousel design. */
-type Slide = { id: string; preview?: string; alt: string; caption: string; source?: string };
+type Slide = { id: string; preview?: string; alt: string; caption: string; source?: string; morph?: boolean };
 type Media = { kind: 'video'; id: string } | { kind: 'image'; slides: Slide[]; index: number };
 const MediaContext = createContext<(media: Media) => void>(() => {});
 
@@ -22,7 +22,8 @@ export function MediaProvider({ lang, children }: { lang: Language; children: Re
   const t = (en: string, ar: string) => pick(lang, en, ar);
   const isOpen = media !== null;
 
-  useEffect(() => {
+  // Layout effect: the dialog must be open in the same commit, so a view transition can capture it.
+  useLayoutEffect(() => {
     if (!isOpen) return;
     const opener = document.activeElement as HTMLElement | null;
     const element = dialog.current;
@@ -36,6 +37,7 @@ export function MediaProvider({ lang, children }: { lang: Language; children: Re
     };
   }, [isOpen]);
 
+  // Closing is never wrapped in a view transition: WebKit crashes when one removes the open modal dialog.
   const close = () => setMedia(null);
   const step = (delta: number) =>
     setMedia((current) => current?.kind === 'image' ? { ...current, index: (current.index + delta + current.slides.length) % current.slides.length } : current);
@@ -100,7 +102,7 @@ export function MediaProvider({ lang, children }: { lang: Language; children: Re
 
 /** The enlarged design: phones get the 1254 px copy, large screens the full-resolution original. */
 function LightboxImage({ slide }: { slide: Slide }) {
-  if (slide.preview) return <img src={asset(slide.preview)} alt={slide.alt} width={600} height={750} />;
+  if (slide.preview) return <img src={asset(slide.preview)} alt={slide.alt} width={600} height={750} style={slide.morph ? { viewTransitionName: 'artwork' } : undefined} />;
   const image = designImage(slide.id);
   return (
     <img
@@ -115,8 +117,8 @@ function LightboxImage({ slide }: { slide: Slide }) {
 
 export function useArtworkPreview() {
   const open = useContext(MediaContext);
-  return (preview: string, alt: string, source: string) =>
-    open({ kind: 'image', index: 0, slides: [{ id: preview, preview, alt, caption: alt, source }] });
+  return (preview: string, alt: string, source: string, morph = false) =>
+    open({ kind: 'image', index: 0, slides: [{ id: preview, preview, alt, caption: alt, source, morph }] });
 }
 
 export function ReelTile({ id, lang, eager = false }: { id: string; lang: Language; eager?: boolean }) {
