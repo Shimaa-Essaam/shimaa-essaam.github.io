@@ -57,15 +57,18 @@ function Branches({ count, selected }: { count: number; selected: number }) {
   const { x, y } = points[selected];
   return (
     <>
+      {/* The dotted ring and its travelling dot turn as one layer, so the browser can animate it without repainting. */}
+      <svg className={styles.drift} viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="48" cy="46" r="31" strokeDasharray="1 5" />
+        <circle className={styles.comet} cx="48" cy="9" r=".75" />
+      </svg>
       <svg className={styles.orbit} viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="48" cy="46" r="37" />
-        <circle cx="48" cy="46" r="31" strokeDasharray="1 5" />
         {points.map((p, i) => <path key={i} d={`M48 46 L${p.x} ${p.y}`} />)}
-        <circle className={styles.comet} cx="48" cy="9" r=".75" fill="currentColor" stroke="none" />
         <path key={selected} className={`${styles.trace} ${styles.connector}`}
           d={`M48 46 L${x} ${y} A37 37 0 0 ${y < 46 ? 1 : 0} 84.33 39 H100`} />
         <path key={`spoke-${selected}`} className={`${styles.trace} ${styles.spoke}`} d={`M48 46 L${x} ${y}`} />
-        <g className={styles.sparks} fill="currentColor" stroke="none">
+        <g fill="currentColor" stroke="none">
           <circle className={styles.connector} cx="84.33" cy="39" r=".9" />
           <circle cx="48" cy="15" r=".8" />
           <path d="M13 18 Q13 22 17 22 Q13 22 13 26 Q13 22 9 22 Q13 22 13 18 M77 76 Q77 79 80 79 Q77 79 77 82 Q77 79 74 79 Q77 79 77 76" />
@@ -131,7 +134,9 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
       print.style.viewTransitionName = '';
       flushSync(() => open(true));
     });
-    transition.finished.finally(() => document.documentElement.classList.remove('artwork-shift'));
+    const done = () => document.documentElement.classList.remove('artwork-shift');
+    transition.ready.catch(() => {});
+    transition.finished.then(done, done);
   }
 
   function chooseBrand(item: typeof brand) {

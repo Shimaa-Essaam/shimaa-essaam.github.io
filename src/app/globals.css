@@ -821,7 +821,7 @@ html[lang='ar'] .media-source-link, html[lang='ar'] .footer-cv { text-underline-
 @keyframes draw-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes drift { 50% { translate: 0 -7px; } }
 @keyframes spin { to { rotate: 1turn; } }
-@keyframes ping { from { box-shadow: 0 0 0 4px #7b936b22, 0 0 0 0 #5f7d4f70; } 70%, to { box-shadow: 0 0 0 4px #7b936b22, 0 0 0 11px #5f7d4f00; } }
+@keyframes ping { from { opacity: 0.55; scale: 1; } 70%, to { opacity: 0; scale: 3.2; } }
 @keyframes quote-pop { from { opacity: 0; scale: 0.6; rotate: -8deg; } }
 @keyframes menu-in { from { opacity: 0; translate: 0 -8px; } }
 @keyframes icon-turn { from { opacity: 0; rotate: -90deg; } }
@@ -844,13 +844,16 @@ html[lang='ar'] .media-source-link, html[lang='ar'] .footer-cv { text-underline-
   .hero-visual { animation: portrait-rise 0.95s 0.1s var(--ease) both; }
 
   .word { display: inline-block; }
+  /* An inline-block is a bidi neutral, so a word written against the page direction (English inside Arabic or
+     the reverse) stays a plain inline span: it keeps its place in the line and fades instead of rising. */
+  .word:is([data-script='latin'], [data-script='mixed']):dir(rtl), .word:is([data-script='arabic'], [data-script='mixed']):dir(ltr) { display: inline; }
   h1 .word { animation: word-rise 0.85s var(--ease) calc(var(--i) * 70ms + 80ms) backwards; }
 
   /* The typed accent line clips its own real text, so it never changes size while it is written. */
   .typed { position: relative; display: inline-block; animation: type calc(var(--steps) * 62ms) steps(var(--steps), end) var(--type-delay) backwards; }
   html[lang='ar'] .typed { animation-timing-function: cubic-bezier(0.45, 0.1, 0.55, 0.95); }
-  .typed > span { display: inline-block; clip-path: inset(-0.3em calc(100% - var(--type)) -0.35em -0.15em); }
-  .typed:dir(rtl) > span { clip-path: inset(-0.3em -0.15em -0.35em calc(100% - var(--type))); }
+  .typed > span { display: inline-block; clip-path: inset(-0.3em calc(100% - var(--type)) -0.35em 0); }
+  .typed:dir(rtl) > span { clip-path: inset(-0.3em 0 -0.35em calc(100% - var(--type))); }
   .typed::after {
     content: '';
     position: absolute;
@@ -874,11 +877,12 @@ html[lang='ar'] .media-source-link, html[lang='ar'] .footer-cv { text-underline-
     .typed::after { content: none; }
   }
 
-  /* Decorative details move gently and never carry information. */
-  .availability > span { animation: ping 2.8s ease-out 1.4s infinite; }
-  .orbit-label > span { animation: spin 26s linear infinite; }
-  .floating-note { animation: drift 7s ease-in-out 1.2s infinite; }
-  .note-spark { display: inline-block; animation: spin 18s linear infinite reverse; }
+  /* Decorative details move gently, on the compositor, and settle within half a minute (WCAG 2.2.2). */
+  .availability > span { position: relative; }
+  .availability > span::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; opacity: 0; animation: ping 2.8s ease-out 1.4s 4; }
+  .orbit-label > span { animation: spin 26s linear 1; }
+  .floating-note { animation: drift 7s ease-in-out 1.2s 3; }
+  .note-spark { display: inline-block; animation: spin 18s linear 1 reverse; }
   .handwritten path { stroke-dasharray: 1; animation: draw-line 1.2s var(--ease) 1.25s both; }
   .capability-strip li + li::before { display: inline-block; transition: rotate 0.7s var(--ease); }
   .capability-strip:hover li + li::before { rotate: 90deg; }

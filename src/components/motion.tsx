@@ -12,12 +12,24 @@ export function PageTransition({ children }: { children: ReactNode }) {
   return <ViewTransition enter={travel} exit={travel} default="none">{children}</ViewTransition>;
 }
 
-/** Splits a headline into words that rise in sequence. Spaces stay real, so wrapping and copying are unchanged. */
+/** Which script a word is written in, so CSS can keep words that run against the page direction inline. */
+function script(word: string) {
+  const latin = /[A-Za-z0-9]/.test(word);
+  const arabic = /[\u0600-\u06FF]/.test(word);
+  return latin && arabic ? 'mixed' : latin ? 'latin' : arabic ? 'arabic' : undefined;
+}
+
+/**
+ * Splits a headline into words that rise in sequence. Spaces stay real, so wrapping and copying are unchanged.
+ * A headline that mixes Arabic with Latin letters or digits marks every word as mixed, so none becomes a bidi
+ * neutral and the line keeps its natural order.
+ */
 export function Words({ text, from = 0 }: { text: string; from?: number }) {
+  const mixed = script(text) === 'mixed';
   return text.split(' ').map((word, i) => (
     <Fragment key={i}>
       {i > 0 && ' '}
-      <span className="word" style={{ '--i': from + i } as CSSProperties}>{word}</span>
+      <span className="word" data-script={mixed ? 'mixed' : script(word)} style={{ '--i': from + i } as CSSProperties}>{word}</span>
     </Fragment>
   ));
 }

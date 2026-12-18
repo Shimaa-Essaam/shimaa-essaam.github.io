@@ -41,7 +41,8 @@ export function SiteHeader({ lang }: { lang: Language }) {
   const links = (onNavigate?: () => void) =>
     navigation.map((item, index) => (
       <Link key={item.key} href={route(lang, item.path)} aria-current={page === item.key ? 'page' : undefined} onClick={onNavigate}
-        transitionTypes={[index < current ? 'nav-back' : 'nav-forward']}>
+        // From a project page, its own section's link leads back up, like the Back link.
+        transitionTypes={[index < current || (index === current && path !== item.path) ? 'nav-back' : 'nav-forward']}>
         {item.label[lang]}
         {/* One named underline, so it glides from the old page's link to the new one. */}
         {!onNavigate && page === item.key && <span className="nav-ink" aria-hidden="true" />}
