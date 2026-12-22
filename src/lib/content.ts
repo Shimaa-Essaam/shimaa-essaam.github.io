@@ -59,7 +59,7 @@ export const projects: Project[] = [
  { slug:'zero-to-one', brand:'Zero to One', category:'design', color:'rose', agency:zeroToOne,
   title:pair('Zero to One', 'Zero to One'),
   subtitle:pair('Content Creator · November 2026 – present', 'صانعة محتوى · نوفمبر ٢٠٢٦ حتى الآن'),
-  summary:pair('Facebook captions I wrote for brands at Zero to One, alongside the posts as published.', 'نصوص كتبتها لبراندات في وكالة Zero to One مع صور المنشورات زي ما نزلت على فيسبوك.'),
+  summary:pair('Captions I wrote for brands at Zero to One beside the posts and Reels as published, with an original script to read along with its video.', 'نصوص كتبتها لبراندات في وكالة Zero to One جنب المنشورات والريلز زي ما نزلت على فيسبوك، ومعاها سكريبت أصلي تقراه مع الفيديو بتاعه.'),
   role:pair('Content Creator · November 2026 – present', 'صانعة محتوى · نوفمبر ٢٠٢٦ حتى الآن'), cover:'/images/zero-to-one/agency.webp' },
  { slug:'creativo-reels', brand:'Creativo Languages Institute', category:'video', color:'peach',
   title:pair('Making languages feel closer.', 'اللغات أقرب مما تتخيّل.'),
@@ -143,18 +143,25 @@ export const projects: Project[] = [
    { id:'image-23', caption:pair('February German course offer with a large orange 50% discount sign', 'عرض فبراير لكورس الألماني مع علامة خصم برتقالية كبيرة بنسبة ٥٠٪') },
   ] },
 ];
-export const services = [
- {number:'01',title:pair('Words with a purpose.', 'كلمات لها هدف.'),name:pair('Content & scriptwriting','كتابة المحتوى والسكريبتات'),text:pair('Social copy, short-form scripts, and ideas shaped around your audience and your message.','نصوص للسوشيال ميديا وسكريبتات قصيرة وأفكار مبنية على جمهورك ورسالتك.')},
+/** `sample` links a service to one publication that shows it; the build checks that the publication exists. */
+export const services: { number: string; title: Bilingual; name: Bilingual; text: Bilingual; sample?: { slug: string; post: string; label: Bilingual } }[] = [
+ {number:'01',title:pair('Words with a purpose.', 'كلمات لها هدف.'),name:pair('Scriptwriting & content','كتابة السكريبتات والمحتوى'),text:pair('Short-form scripts with scenes, dialogue and voice-over, and social content shaped around your audience and your message.','سكريبتات قصيرة بمشاهد وحوار وتعليق صوتي، ومحتوى سوشيال مبني على جمهورك ورسالتك.'),
+  sample:{slug:'zero-to-one',post:'the-investigation',label:pair('Read a script beside its Reel','اقرأ سكريبت جنب الفيديو بتاعه')}},
  {number:'02',title:pair('Stories in motion.', 'حكايات تتحرّك.'),name:pair('Video editing','مونتاج الفيديو'),text:pair('Reels with considered pacing, clear captions, and a story that is easy to follow.','ريلز بإيقاع متوازن ونصوص واضحة وحكاية سهلة المتابعة.')},
  {number:'03',title:pair('A voice for every brand.', 'لكل براند صوته.'),name:pair('Copywriting','كتابة الإعلانات'),text:pair('Headlines and captions that sound like your brand, from the opening line to the invitation to act.','عناوين وكابشن بصوت البراند، من أول جملة لحد الدعوة للتفاعل.')},
  {number:'04',title:pair('Ideas with direction.', 'أفكار لها اتجاه.'),name:pair('Content planning','تخطيط المحتوى'),text:pair('Audience profiles, content angles, and calendars that give each piece a place in the bigger picture.','دراسة للجمهور وزوايا للمحتوى وخطط تجعل كل قطعة جزءًا من صورة متكاملة.')},
 ];
 /** Gallery samples in a project; a carousel counts once, however many slides it has. */
 export const designCount = (project: Project) => project.designs?.length ?? 0;
+const publications = (project: Project) => project.agency?.brands.flatMap((brand) => brand.posts) ?? [];
 /** Portfolio samples only. Unmatched links, other accounts and extra slides never add to these totals. */
-export const postCount = (project: Project) => project.agency?.brands.reduce((n, brand) => n + brand.posts.length, 0) ?? designCount(project);
+export const postCount = (project: Project) => designCount(project) + publications(project).filter((post) => !post.video).length;
+/** Short-form videos: a project's own reels plus the Reels an agency's brands published. A Reel is never also a post. */
+export const reelCount = (project: Project) => (project.videos?.length ?? 0) + publications(project).filter((post) => post.video).length;
+/** An agency project keeps its main category and is also found under videos and scripts once it has a Reel. */
+export const inCategory = (project: Project, category: Category) => project.category === category || (category === 'video' && reelCount(project) > 0);
 export const workTotals = {
- reels: projects.reduce((sum, project) => sum + (project.videos?.length ?? 0), 0),
+ reels: projects.reduce((sum, project) => sum + reelCount(project), 0),
  posts: projects.reduce((sum, project) => sum + postCount(project), 0),
  documents: projects.reduce((sum, project) => sum + (project.documents?.length ?? 0), 0),
 };

@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { legacyProjects, projects, videoTitles } from './content';
+import { publicationId, type Script } from './agencies';
+import { legacyProjects, projects, services, videoTitles } from './content';
 import { designImage, designSizes } from './media';
 import { brandPages, matchedSources } from './sources';
 import { cvFile } from './site';
@@ -35,6 +36,16 @@ export function validateContent() {
     if (id) claim('facebook/' + id, owner);
   };
 
+  // A script is optional, but one that is present must be complete and its scenes must fall inside the video, in order.
+  const checkScript = (script: Script, seconds: number, owner: string) => {
+    const texts = [script.campaign, script.concept, ...script.scenes.flatMap((scene) => [
+      scene.heading, ...scene.lines.flatMap((line) => (line.kind === 'dialogue' ? [line.speaker, line.text] : [line.text])),
+    ])];
+    if (!script.scenes.length || script.scenes.some((scene) => !scene.lines.length) || texts.some((text) => !text.trim())) problems.push(`${owner}: incomplete script`);
+    const times = script.scenes.flatMap((scene) => scene.at ?? []);
+    if (times.some((at, i) => at < 0 || at >= seconds || (i > 0 && at <= times[i - 1]))) problems.push(`${owner}: script scene times must ascend within the video`);
+  };
+
   if (!fileExists(cvFile)) problems.push(`${cvFile} is missing: run scripts/export-cv.ps1`);
 
   for (const project of projects) {
@@ -61,11 +72,17 @@ export function validateContent() {
             problems.push(`${brand.name}: incomplete publication ${post.source}`);
           }
           const url = URL.canParse(post.source) ? new URL(post.source) : undefined;
-          const permalink = url && /^\/\d+\/posts\/\d+\/?$/.test(url.pathname);
-          const story = url?.searchParams.get('id') && url.searchParams.get('story_fbid');
+          const permalink = url && (post.video ? /^\/reel\/\d+\/$/ : /^\/\d+\/posts\/\d+\/?$/).test(url.pathname);
+          const story = !post.video && url?.searchParams.get('id') && url.searchParams.get('story_fbid');
           if (!facebook.test(post.source) || !(permalink || story)) problems.push(`${brand.name}: invalid publication URL`);
           else checkSource(post.source, brand.name);
           checkSample(post.preview);
+          claim(`${project.slug}#${publicationId(post)}`, brand.name);
+          if (post.video) {
+            checkSample(post.video.file);
+            if (!(post.video.seconds > 0)) problems.push(`${brand.name}: ${post.video.file} needs its length in seconds`);
+            if (post.script) checkScript(post.script, post.video.seconds, brand.name);
+          }
         }
       }
     }
@@ -92,6 +109,10 @@ export function validateContent() {
     if (!id.startsWith('video-')) problems.push(`${id}: design sources belong on the design in content.ts`);
     if (!seen.has(id)) problems.push(`${id}: has a source but is not in any project`);
     checkSource(url, id);
+  }
+  for (const { sample } of services) {
+    const posts = projects.find((item) => item.slug === sample?.slug)?.agency?.brands.flatMap((brand) => brand.posts);
+    if (sample && !posts?.some((post) => publicationId(post) === sample.post)) problems.push(`service sample ${sample.post} is not in ${sample.slug}`);
   }
   for (const [slug, target] of Object.entries(legacyProjects)) {
     const project = projects.find((item) => item.slug === target.slug);

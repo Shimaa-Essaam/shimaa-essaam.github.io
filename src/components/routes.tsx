@@ -38,8 +38,8 @@ export const aboutMetadata = (lang: Language) =>
     title: pick(lang, 'About', 'عنّي'),
     description: pick(
       lang,
-      'I’m a content creator based in Banha, Egypt. My work brings together social copy, scripts, and video editing, with a focus on clear messages and relatable ideas.',
-      'أنا صانعة محتوى من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.',
+      'I’m a content creator and scriptwriter based in Banha, Egypt. My work brings together social copy, scripts, and video editing, with a focus on clear messages and relatable ideas.',
+      'أنا صانعة محتوى وكاتبة سكريبت من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.',
     ),
   });
 export function AboutRoute({ lang }: { lang: Language }) {

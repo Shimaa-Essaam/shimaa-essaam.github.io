@@ -2,15 +2,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, PenLine } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clapperboard, Maximize2, PenLine, Play } from 'lucide-react';
 import { Readex_Pro } from 'next/font/google';
-import type { Agency } from '@/lib/agencies';
+import { publicationId, type Agency } from '@/lib/agencies';
 import type { Project, Language } from '@/lib/content';
 import { asset, pick, route } from '@/lib/site';
 import { brandPages } from '@/lib/sources';
 import { useArtworkPreview } from './media-viewer';
+import { KeepNames } from './motion';
+import { ReelSheet } from './reel-sheet';
 import styles from './agency-story.module.css';
 
 const arabic = Readex_Pro({ subsets: ['arabic'], preload: false, display: 'swap' });
@@ -18,13 +20,23 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 const open = <ArrowUpRight size={16} aria-hidden="true" />;
 
 // Keep the targets still when selection changes. Only the ink trace moves.
-function point(index: number, count: number) {
-  const angle = (index / count - 0.25) * Math.PI * 2;
+// The list runs clockwise from the upper right and ends at the top, where a long label has the most room.
+function point(index: number, count: number, radius = 37) {
+  const angle = ((index + 1) / count - 0.25) * Math.PI * 2;
   return {
-    x: +(48 + 37 * Math.cos(angle)).toFixed(3),
-    y: +(46 + 37 * Math.sin(angle)).toFixed(3),
+    x: +(48 + radius * Math.cos(angle)).toFixed(3),
+    y: +(46 + radius * Math.sin(angle)).toFixed(3),
   };
 }
+
+/** Where the thread leaves the ring for the page: the gap between the first brand's label and the second brand. */
+const exit = { x: 84.78, y: 42 };
+
+/** A link such as /work/zero-to-one/#the-investigation opens that publication first. */
+const onHash = (notify: () => void) => {
+  addEventListener('hashchange', notify);
+  return () => removeEventListener('hashchange', notify);
+};
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const graphemes = (text: string) =>
@@ -52,8 +64,9 @@ function TypedTitle({ text, animate }: { text: string; animate: boolean }) {
   );
 }
 
-function Branches({ count, selected }: { count: number; selected: number }) {
-  const points = Array.from({ length: count }, (_, i) => point(i, count));
+function Branches({ brands, selected }: { brands: Agency['brands']; selected: number }) {
+  const count = brands.length;
+  const points = brands.map((_, i) => point(i, count));
   const { x, y } = points[selected];
   return (
     <>
@@ -65,13 +78,19 @@ function Branches({ count, selected }: { count: number; selected: number }) {
       <svg className={styles.orbit} viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="48" cy="46" r="37" />
         {points.map((p, i) => <path key={i} d={`M48 46 L${p.x} ${p.y}`} />)}
+        {/* Branches of one brand sit side by side, joined by a second thread outside the ring. */}
+        {brands.map((brand, i) => {
+          if (!brand.family || brand.family !== brands[i + 1]?.family) return null;
+          const [from, to] = [point(i, count, 41), point(i + 1, count, 41)];
+          return <path key={brand.page} className={styles.family} d={`M${points[i].x} ${points[i].y} L${from.x} ${from.y} A41 41 0 0 1 ${to.x} ${to.y} L${points[i + 1].x} ${points[i + 1].y}`} />;
+        })}
         <path key={selected} className={`${styles.trace} ${styles.connector}`}
-          d={`M48 46 L${x} ${y} A37 37 0 0 ${y < 46 ? 1 : 0} 84.33 39 H100`} />
+          d={`M48 46 L${x} ${y} A37 37 0 0 ${y < exit.y ? 1 : 0} ${exit.x} ${exit.y} H100`} />
         <path key={`spoke-${selected}`} className={`${styles.trace} ${styles.spoke}`} d={`M48 46 L${x} ${y}`} />
         <g fill="currentColor" stroke="none">
-          <circle className={styles.connector} cx="84.33" cy="39" r=".9" />
+          <circle className={styles.connector} cx={exit.x} cy={exit.y} r=".9" />
           <circle cx="48" cy="15" r=".8" />
-          <path d="M13 18 Q13 22 17 22 Q13 22 13 26 Q13 22 9 22 Q13 22 13 18 M77 76 Q77 79 80 79 Q77 79 77 82 Q77 79 74 79 Q77 79 77 76" />
+          <path d="M30.2 5 Q30.2 9 34.2 9 Q30.2 9 30.2 13 Q30.2 9 26.2 9 Q30.2 9 30.2 5 M84 73 Q84 76 87 76 Q84 76 84 79 Q84 76 81 76 Q84 76 84 73" />
         </g>
       </svg>
       <svg className={styles.fan} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -105,7 +124,9 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
     };
   }, []);
 
-  const [index, setIndex] = useState(0);
+  const hash = useSyncExternalStore(onHash, () => location.hash.slice(1), () => '');
+  const [chosen, setIndex] = useState<number | null>(null);
+  const index = chosen ?? Math.max(0, all.findIndex(item => publicationId(item) === hash));
   // Which way the reader last turned (1 forward, -1 back), and whether the visitor has turned at all.
   const [turn, setTurn] = useState(0);
   const select = (next: number) => {
@@ -117,6 +138,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
   const post = all[index];
   const [opening, ...body] = post.caption.split('\n');
   const brand = brands.find(item => item.posts.includes(post))!;
+  const kind = (item: typeof post) => (item.video ? t('Reel', 'ريل') : t('Post', 'منشور'));
   const date = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
   const step = (delta: number) => {
     setTurn(delta);
@@ -146,6 +168,30 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
     }
   }
 
+  const intro = (
+    <div className={styles.intro}>
+      <TypedTitle text={post.title[lang]} animate={turn !== 0} />
+      <p>{post.note[lang]}</p>
+    </div>
+  );
+  const caption = (
+    <blockquote className={post.language === 'ar' ? arabic.className : ''} lang={post.language} dir={post.language === 'ar' ? 'rtl' : 'ltr'} cite={post.source}>
+      <strong><KeepNames text={opening} /></strong>{body.length > 0 && <>{'\n'}<KeepNames text={body.join('\n')} /></>}
+    </blockquote>
+  );
+  const original = <a className={styles.original} href={post.source} {...external}>{t('Original on Facebook', 'المنشور على فيسبوك')} {open}</a>;
+  const sequence = brand.posts.length > 1 && (
+    <div className={styles.sequence} role="group" aria-label={t('Posts by this brand', 'منشورات البراند')}>
+      {brand.posts.map((item, i) => (
+        <button key={item.source} aria-pressed={item === post} onClick={() => select(all.indexOf(item))}>
+          <img src={asset(item.preview)} alt="" width="32" height="40" />
+          {item.video && <Play size={11} fill="currentColor" aria-hidden="true" />}
+          <span className="sr-only">{kind(item)} {i + 1}: {item.title[lang]}</span>
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <article ref={story} className={`container ${styles.story}`}>
       <div className={styles.kicker}>
@@ -154,7 +200,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
       </div>
       <header className={styles.header}>
         <h1 lang="en" dir="ltr">{project.brand.split(' ').slice(0, -1).join(' ')} <em>{project.brand.split(' ').at(-1)}.</em></h1>
-        <p>{t('Choose a brand to read my captions alongside the published artwork.', 'اختار براند واقرأ النصوص اللي كتبتها جنب صور المنشورات زي ما اتنشرت.')}</p>
+        <p>{t('Choose a brand to read what I wrote beside the posts and Reels as they were published.', 'اختار براند واقرأ اللي كتبته جنب المنشورات والريلز زي ما اتنشرت.')}</p>
       </header>
 
       <div className={styles.spread} style={{ '--tint': brand.tint } as CSSProperties}>
@@ -169,7 +215,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
               {open}
             </a>
           </div>
-          <Branches count={brands.length} selected={brands.indexOf(brand)} />
+          <Branches brands={brands} selected={brands.indexOf(brand)} />
           <div className={styles.nodes} role="group" aria-label={t('Choose a brand', 'اختار براند')}>
             {brands.map((item, i) => {
               const { x, y } = point(i, brands.length);
@@ -185,10 +231,14 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
         </div>
 
         <section ref={reader} id="publication" className={styles.paper} aria-labelledby="brand-name">
+          {all.map(item => <span key={item.source} id={publicationId(item)} className={styles.anchor} />)}
           <div className={styles.toolbar}>
             <div>
               <h2 id="brand-name"><a href={brand.page} {...external} aria-label={`${brand.name} · Facebook`}><bdi dir="auto">{brand.name}</bdi> {open}</a></h2>
-              <time dateTime={post.date}>{date.format(new Date(post.date))}</time>
+              <p className={styles.meta}>
+                <time dateTime={post.date}>{date.format(new Date(post.date))}</time>
+                {post.video && <span><Clapperboard size={14} aria-hidden="true" />{kind(post)}</span>}
+              </p>
             </div>
             <div className={styles.pager} role="group" aria-label={t('Browse all posts', 'تصفّح كل المنشورات')}>
               <button onClick={() => step(-1)} aria-label={t('Previous post', 'المنشور السابق')}><ArrowLeft className="flip-rtl" size={18} /></button>
@@ -196,36 +246,28 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
               <button onClick={() => step(1)} aria-label={t('Next post', 'المنشور التالي')}><ArrowRight className="flip-rtl" size={18} /></button>
             </div>
           </div>
-          <p className="sr-only" role="status"><bdi>{brand.name}</bdi> · {index + 1} / {all.length} · {post.title[lang]} · <bdi lang={post.language}>{post.caption}</bdi></p>
-          <div className={styles.sheet} style={{ '--turn': turn } as CSSProperties}>
-            <div key={post.source} className={styles.copy}>
-              <div className={styles.intro}>
-                <TypedTitle text={post.title[lang]} animate={turn !== 0} />
-                <p>{post.note[lang]}</p>
-              </div>
-              <p className={styles.byline}><PenLine size={17} aria-hidden="true" />{t('My caption', 'النص اللي كتبته')}</p>
-              <blockquote className={post.language === 'ar' ? arabic.className : ''} lang={post.language} dir={post.language === 'ar' ? 'rtl' : 'ltr'} cite={post.source}>
-                <strong>{opening}</strong>{body.length > 0 && '\n' + body.join('\n')}
-              </blockquote>
-              <a className={styles.original} href={post.source} {...external}>{t('Original on Facebook', 'المنشور على فيسبوك')} {open}</a>
-            </div>
-            <div className={styles.art}>
-              <button className={styles.print} onClick={enlarge}
-                aria-haspopup="dialog" aria-label={t('Enlarge artwork', 'تكبير الصورة')}>
-                <img key={post.preview} src={asset(post.preview)} width="600" height="750" alt={post.alt[lang]} />
-                <span><Maximize2 size={14} aria-hidden="true" />{t('Enlarge artwork', 'تكبير الصورة')}</span>
-              </button>
-              {brand.posts.length > 1 && (
-                <div className={styles.sequence} role="group" aria-label={t('Posts by this brand', 'منشورات البراند')}>
-                  {brand.posts.map((item, i) => (
-                    <button key={item.source} aria-pressed={item === post} onClick={() => select(all.indexOf(item))}>
-                      <img src={asset(item.preview)} alt="" width="32" height="40" />
-                      <span className="sr-only">{t('Post', 'منشور')} {i + 1}</span>
-                    </button>
-                  ))}
+          <p className="sr-only" role="status"><bdi>{brand.name}</bdi> · {index + 1} / {all.length} · {kind(post)} · {post.title[lang]} · <bdi lang={post.language}>{post.caption}</bdi></p>
+          <div className={styles.sheet} data-reel={post.video ? '' : undefined} style={{ '--turn': turn } as CSSProperties}>
+            {post.video ? (
+              <ReelSheet key={post.source} post={post} lang={lang} intro={intro} caption={caption} original={original} sequence={sequence} arabic={arabic.className} />
+            ) : (
+              <>
+                <div key={post.source} className={styles.copy}>
+                  {intro}
+                  <p className={styles.byline}><PenLine size={17} aria-hidden="true" />{t('My caption', 'النص اللي كتبته')}</p>
+                  {caption}
+                  {original}
                 </div>
-              )}
-            </div>
+                <div className={styles.art}>
+                  <button className={styles.print} onClick={enlarge}
+                    aria-haspopup="dialog" aria-label={t('Enlarge artwork', 'تكبير الصورة')}>
+                    <img key={post.preview} src={asset(post.preview)} width="600" height="750" alt={post.alt[lang]} />
+                    <span><Maximize2 size={14} aria-hidden="true" />{t('Enlarge artwork', 'تكبير الصورة')}</span>
+                  </button>
+                  {sequence}
+                </div>
+              </>
+            )}
           </div>
         </section>
       </div>
@@ -234,7 +276,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
         <section className={styles.others} aria-labelledby="account-title">
           <div>
             <p className="eyebrow"><span aria-hidden="true" />{project.brand}</p>
-            <h2 id="account-title">{t('Other accounts', 'صفحات تانية')} <em>{t('I worked on.', 'اشتغلت عليها.')}</em></h2>
+            <h2 id="account-title">{otherAccounts.length > 1 ? t('Other accounts', 'صفحات تانية') : t('Another account', 'صفحة تانية')} <em>{t('I worked on.', 'اشتغلت عليها.')}</em></h2>
           </div>
           <div className={styles.accounts}>
             {otherAccounts.map(item => (

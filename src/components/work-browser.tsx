@@ -1,6 +1,6 @@
 'use client';
 import { startTransition, useState, ViewTransition } from 'react';
-import { categories, projects, type Category, type Language } from '@/lib/content';
+import { categories, inCategory, projects, type Category, type Language } from '@/lib/content';
 import { pick } from '@/lib/site';
 import { ProjectCard } from './project-card';
 
@@ -9,8 +9,8 @@ const filters = Object.keys(categories) as Filter[];
 
 export function WorkBrowser({ lang }: { lang: Language }) {
   const [filter, setFilter] = useState<Filter>('all');
-  const visible = projects.filter((project) => filter === 'all' || project.category === filter);
-  const count = (key: Filter) => (key === 'all' ? projects.length : projects.filter((project) => project.category === key).length);
+  const visible = projects.filter((project) => filter === 'all' || inCategory(project, filter));
+  const count = (key: Filter) => (key === 'all' ? projects.length : projects.filter((project) => inCategory(project, key)).length);
   return (
     <section className="container work-section" aria-label={pick(lang, 'Projects', 'المشاريع')}>
       <div className="filter-bar" role="group" aria-label={pick(lang, 'Filter projects', 'تصفية المشاريع')}>

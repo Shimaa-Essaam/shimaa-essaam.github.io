@@ -1,0 +1,115 @@
+/* A published Reel and the words written for it. Colours (--ink, --thread, --wash) come from agency-story.module.css. */
+.reel { display: grid; grid-template: 'intro film' auto 'words film' 1fr / minmax(0, 1fr) 43%; column-gap: 6%; row-gap: 22px; }
+.intro { grid-area: intro; }
+.words { grid-area: words; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+/* Without a script the words are short, so they sit level with the middle of the video. */
+.reel:not([data-script]) { grid-template: '. film' 1fr 'intro film' auto 'words film' auto '. film' 1fr / minmax(0, 1fr) 43%; }
+
+/* The video -------------------------------------------------------------- */
+.film { grid-area: film; align-self: start; width: 100%; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+@container (min-width: 724px) { .film { flex-direction: row; justify-content: end; } }
+.film figure { flex: 0 1 auto; min-width: 0; width: min(100%, clamp(190px, (100svh - var(--header-height) - 190px) * 9 / 16, 300px)); }
+.reel[data-script] .film { position: sticky; top: calc(var(--header-height) + 20px); }
+.frame { position: relative; aspect-ratio: 9 / 16; border: 5px solid var(--card); outline: 1px solid var(--line); box-shadow: 0 6px 18px #2218171a; background: #161414; cursor: pointer; overflow: hidden; }
+.frame video { width: 100%; height: 100%; object-fit: cover; }
+.frame video:fullscreen { object-fit: contain; }
+.disc {
+  position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; display: grid; place-items: center;
+  border-radius: 50%; color: #fff; background: #1a1516b0; box-shadow: 0 0 0 1px #ffffff59, 0 0 0 9px #ffffff1f;
+  pointer-events: none; transition: opacity .25s, scale .35s var(--ease);
+}
+.disc svg { translate: 2px 0; }
+.frame:hover .disc { scale: 1.07; }
+.frame:is([data-status='playing'], [data-status='failed']) .disc { opacity: 0; scale: 1.25; }
+.frame[data-status='loading'] .disc svg { opacity: 0; }
+.frame[data-status='loading'] .disc::after { content: ''; position: absolute; width: 28px; height: 28px; border: 3px solid #ffffff4d; border-top-color: #fff; border-radius: 50%; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; margin-top: 8px; color: var(--text); }
+.controls button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; transition: color .2s, background .2s; }
+.controls button:hover { color: var(--ink); background: var(--wash); }
+.controls .play { color: var(--bg); background: var(--ink); margin-inline-end: 10px; }
+.controls .play:hover { color: var(--bg); background: color-mix(in srgb, var(--ink) 86%, var(--text)); }
+.time { margin-inline-end: auto; font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.time strong { color: var(--text); font-weight: 600; }
+.track { --thumb: 14px; position: relative; flex: 0 0 100%; height: 28px; display: grid; align-items: center; }
+.track input { appearance: none; width: 100%; height: 28px; margin: 0; background: none; cursor: pointer; }
+.track::before { content: ''; position: absolute; inset-inline: 0; height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--ink) calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at)), var(--thread) 0); }
+.track input { position: relative; z-index: 1; }
+.track input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: var(--thumb); border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--card); }
+.track input::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--card); }
+.track input::-moz-range-track { background: none; }
+/* Where each scene of the script starts. */
+.track i { position: absolute; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at)); width: 2px; height: 10px; translate: -50% 0; border-radius: 2px; background: var(--ink); }
+
+.film figcaption, .label { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--fs-small); font-weight: 600; }
+.film figcaption { margin-top: 8px; }
+.film figcaption + a { margin-top: 0; }
+.label::after { content: ''; height: 1px; flex: 1; background: var(--thread); }
+:is(.film figcaption, .label, .tabs button):lang(en) { text-transform: uppercase; letter-spacing: .1em; font-size: .8125rem; }
+.failed { margin-top: 8px; font-size: var(--fs-small); }
+.failed a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Script or caption ------------------------------------------------------ */
+.tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--thread); }
+.tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding-inline: 6px; color: var(--muted); font-size: var(--fs-small); font-weight: 600; line-height: 1.3; transition: color .2s; }
+.tabs button:hover, .tabs button[aria-selected='true'] { color: var(--ink); }
+.tabs::after { content: ''; position: absolute; bottom: -2px; inset-inline-start: 0; width: 50%; height: 3px; border-radius: 3px; background: var(--ink); transition: translate .45s var(--ease); }
+.tabs[data-panel='caption']::after { translate: 100% 0; }
+.tabs[data-panel='caption']:dir(rtl)::after { translate: -100% 0; }
+.panel { display: flex; flex-direction: column; gap: 14px; }
+
+.slate { display: grid; gap: 2px; padding-block: 2px 4px; font-size: var(--fs-small); }
+.slate div { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.slate dt { color: var(--muted); }
+.slate dd { font-weight: 600; }
+
+/* The page's margin is a thread; ink runs down it as the scene plays. */
+.scenes { display: grid; }
+.scenes li { position: relative; padding-inline-start: 26px; padding-bottom: 26px; }
+.scenes li:last-child { padding-bottom: 4px; }
+.scenes li::before, .scenes li::after { content: ''; position: absolute; inset-inline-start: 5px; top: 17px; bottom: -17px; width: 2px; background: var(--thread); }
+.scenes li:last-child::before, .scenes li:last-child::after { bottom: 0; }
+.scenes li::after { background: var(--ink); transform: scaleY(var(--read)); transform-origin: top; }
+.heading { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; margin-bottom: 8px; }
+/* The scene's mark sits on the thread and fills when its scene is reached. */
+.heading::before { content: ''; position: absolute; z-index: 1; inset-inline-start: -26px; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; background: linear-gradient(var(--ink), var(--ink)) no-repeat center / calc(min(1, var(--read) * 1000) * 100%) 100%, var(--card); }
+.heading h4 { font-size: 1.0625rem; font-weight: 700; line-height: 1.5; transition: color .3s; }
+li[data-now] .heading h4 { color: var(--ink); }
+.heading button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding-inline: 11px; border: 1px solid var(--thread); border-radius: 20px; color: var(--ink); font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; direction: ltr; transition: background .2s, color .2s; }
+.heading button:hover, li[data-now] .heading button { color: var(--bg); background: var(--ink); }
+
+/* Names in one column and speech in the next, as Egyptian scripts are set. */
+.dialogue { display: grid; grid-template-columns: 4.1em minmax(0, 1fr); gap: 0 6px; padding-block: 4px; line-height: 1.85; }
+.dialogue b { color: var(--ink); font-weight: 600; }
+.direction { margin-block: 4px 6px; padding: 7px 12px; border-radius: 6px; background: var(--wash); color: var(--text); font-size: .9375rem; line-height: 1.75; }
+.voice { margin-top: 8px; padding: 12px 16px 14px; border: 1px solid var(--thread); border-radius: 8px; }
+.voice b { display: block; width: fit-content; margin-bottom: 4px; color: var(--ink); font-size: .8125rem; font-weight: 600; letter-spacing: .04em; }
+.voice p { font-weight: 500; line-height: 1.95; }
+.aside { padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-small); line-height: 1.7; }
+
+@media (max-width: 640px) {
+  .reel, .reel:not([data-script]) { grid-template: 'intro' auto 'film' auto 'words' auto / minmax(0, 1fr); row-gap: 18px; }
+  .film, .reel[data-script] .film { position: static; }
+  .film figure { width: min(100%, 300px, max(210px, (100svh - var(--header-height) - 150px) * 9 / 16)); }
+  .controls button { width: 44px; height: 44px; }
+  .heading button { min-height: 40px; }
+  .scenes li { padding-inline-start: 22px; }
+  .heading::before { inset-inline-start: -22px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The video reports its time about four times a second; a matching linear step keeps the ink moving steadily. */
+  .scenes li[data-now]::after { transition: transform .26s linear; }
+  .frame[data-status='loading'] .disc::after { animation: turn .9s linear infinite; }
+  .intro > * > * { animation: line-in .6s var(--ease) backwards; }
+  .intro > * > :nth-child(2) { animation-delay: 60ms; }
+  .words { animation: line-in .6s var(--ease) 110ms backwards; }
+  .frame { animation: film-in .65s var(--ease) backwards; }
+  .panel > * { animation: page-in .5s var(--ease) backwards; }
+  .panel > :nth-child(2) { animation-delay: 60ms; }
+  .panel > :nth-child(3) { animation-delay: 120ms; }
+}
+@keyframes line-in { from { opacity: 0; translate: calc(var(--turn, 0) * var(--flip, 1) * 14px) 10px; } }
+@keyframes film-in { from { opacity: 0; translate: calc(var(--turn, 0) * var(--flip, 1) * 34px) 10px; rotate: calc(var(--turn, 0) * var(--flip, 1) * 3deg); } }
+@keyframes turn { to { rotate: 1turn; } }
+@keyframes page-in { from { opacity: 0; translate: 0 10px; } }

@@ -33,7 +33,7 @@ export function AboutPage({ lang }: { lang: Language }) {
           <p className="eyebrow">{t('A LITTLE ABOUT ME', 'نبذة عنّي')}</p>
           <h1 id="about-title"><Words text={t('Hi, I’m', 'أهلًا، أنا')} /><br /><Typed text={t('Shimaa.', 'شيماء.')} delay={380} /></h1>
           <p className="large-copy">{t('I find the story, shape the words, and bring the idea to life.', 'بلاقي الحكاية، وأصيغ الكلمات، وأحوّل الفكرة لمحتوى.')}</p>
-          <p>{t('I’m a content creator based in Banha, Egypt. My work brings together social copy, scripts, and video editing, with a focus on clear messages and relatable ideas.', 'أنا صانعة محتوى من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.')}</p>
+          <p>{t('I’m a content creator and scriptwriter based in Banha, Egypt. My work brings together social copy, scripts, and video editing, with a focus on clear messages and relatable ideas.', 'أنا صانعة محتوى وكاتبة سكريبت من بنها، مصر. شغلي بيجمع بين كتابة محتوى السوشيال والسكريبتات والمونتاج، مع تركيز على الرسائل الواضحة والأفكار القريبة من الجمهور.')}</p>
           <p>{t('My work in education and training took me from writing course promotions to scripting and editing short videos. I now write for several brands at Zero to One. I’m open to full-time roles and freelance projects.', 'في مجال التعليم والتدريب، كتبت إعلانات للكورسات وسكريبتات لفيديوهات قصيرة واشتغلت على مونتاجها. دلوقتي بكتب لبراندات مختلفة في وكالة Zero to One. متاحة لشغل بدوام كامل ومشاريع فريلانس.')}</p>
           <a href={asset(cvFile)} download className="button primary">{t('Download my CV', 'تحميل السيرة الذاتية')}<Download size={18} aria-hidden="true" /></a>
         </div>
@@ -50,8 +50,8 @@ export function AboutPage({ lang }: { lang: Language }) {
               {facebookLink('Zero to One')}
             </div>
             <div>
-              <p>{t('I write Facebook captions for brands in food, healthcare, fitness and sports. I adapt my writing to each brand’s voice and audience, choosing when to open with a question, tell a story or get straight to the offer.', 'بكتب منشورات فيسبوك لبراندات في مجالات المطاعم والرعاية الصحية واللياقة البدنية والرياضة. لكل براند طريقته في الكلام، وبحسب الجمهور وهدف المنشور بختار إمتى أبدأ بسؤال، وإمتى أحكي حكاية أو أدخل في تفاصيل العرض على طول.')}</p>
-              <Link className="text-link" href={route(lang, 'work/zero-to-one')}>{t('Read the captions', 'اقرأ المنشورات')} <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              <p>{t('I write Facebook captions and Reel scripts for brands in food, healthcare, fitness and sports. I adapt my writing to each brand’s voice and audience, choosing when to open with a question, tell a story or get straight to the offer.', 'بكتب منشورات فيسبوك وسكريبتات ريلز لبراندات في مجالات المطاعم والرعاية الصحية واللياقة البدنية والرياضة. لكل براند طريقته في الكلام، وبحسب الجمهور وهدف المنشور بختار إمتى أبدأ بسؤال، وإمتى أحكي حكاية أو أدخل في تفاصيل العرض على طول.')}</p>
+              <Link className="text-link" href={route(lang, 'work/zero-to-one')}>{t('Read the captions and a script', 'اقرأ المنشورات وسكريبت')} <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
           </li>
           <li className="experience-entry">

@@ -1,16 +1,22 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { ArrowUpRight, Play } from 'lucide-react';
-import { categories, postCount, type Language, type Project } from '@/lib/content';
+import { categories, postCount, reelCount, type Language, type Project } from '@/lib/content';
 import { asset, pick, route } from '@/lib/site';
 
 /** '/images/video-04.jpg' → '/images/thumbs/video-04.webp' */
 const thumbFor = (cover: string) => cover.replace(/^\/images\/(.+)\.\w+$/, '/images/thumbs/$1.webp');
 
 function deliverables(project: Project, lang: Language) {
-  if (project.videos) return pick(lang, `${project.videos.length} ${project.videos.length === 1 ? 'reel' : 'reels'}`, `${project.videos.length} فيديو`);
-  const designs = postCount(project);
-  if (designs) return pick(lang, `${designs} ${designs === 1 ? 'post' : 'posts'}`, `${designs} منشور`);
+  const posts = postCount(project);
+  const reels = reelCount(project);
+  // Arabic counts from 3 to 10 take the plural noun.
+  const few = (n: number, plural: string, singular: string) => (n >= 3 && n <= 10 ? plural : singular);
+  const counts = [
+    posts && pick(lang, `${posts} ${posts === 1 ? 'post' : 'posts'}`, `${posts} ${few(posts, 'منشورات', 'منشور')}`),
+    reels && pick(lang, `${reels} ${reels === 1 ? 'reel' : 'reels'}`, `${reels} ${few(reels, 'فيديوهات', 'فيديو')}`),
+  ].filter(Boolean);
+  if (counts.length) return counts.join(' · ');
   if (project.documents) return pick(lang, `${project.documents.length} documents`, `${project.documents.length} ملفات`);
   return '';
 }

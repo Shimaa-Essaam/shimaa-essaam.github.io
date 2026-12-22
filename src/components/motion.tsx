@@ -35,6 +35,14 @@ export function Words({ text, from = 0 }: { text: string; from?: number }) {
 }
 
 /**
+ * Keeps Latin names such as "Fit & Lift" on one line inside Arabic text. Split across two lines, a name reads in the
+ * wrong order. The text itself is unchanged.
+ */
+export function KeepNames({ text }: { text: string }) {
+  return text.split(/([A-Za-z]+(?: (?:& )?[A-Za-z]+)+)/).map((part, i) => (i % 2 ? <span key={i} className="keep">{part}</span> : part));
+}
+
+/**
  * The accent phrase is written out like a line being typed. CSS clips the real text, so screen readers,
  * search engines and layout always see the whole phrase; only the visible ink is revealed.
  */

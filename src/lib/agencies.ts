@@ -1,6 +1,20 @@
 import type { Bilingual, Language } from './content';
 
-type Publication = {
+/** One line of a screenplay page: spoken by a character, a direction for the camera or actors, or read over the picture. */
+export type ScriptLine =
+  | { kind: 'dialogue'; speaker: string; text: string }
+  | { kind: 'direction'; text: string }
+  | { kind: 'voice-over'; text: string };
+/** `at` is the second where the scene starts in the published video. Leave it out unless it was checked against the footage. */
+export type ScriptScene = { heading: string; at?: number; lines: ScriptLine[] };
+/** An original script, word for word. Never a transcript of the video, and never the caption. */
+export type Script = { campaign: string; concept: string; language: Language; scenes: ScriptScene[] };
+
+/**
+ * One published piece. A static post has only its artwork in `preview`. A Reel adds `video`, and `preview` is its
+ * poster. `script` is added only when the original script is available. The caption is always the published text.
+ */
+export type Publication = {
   date: string;
   source: string;
   title: Bilingual;
@@ -9,11 +23,55 @@ type Publication = {
   language: Language;
   preview: string;
   alt: Bilingual;
-};
+} & ({ video: { file: string; seconds: number }; script?: Script } | { video?: never; script?: never });
 type Account = { name: string; page: string; logo?: string };
 export type Agency = {
-  brands: (Account & { short: string; tint: string; logo: string; posts: Publication[] })[];
+  /** `family` links neighbouring accounts of one brand, such as two branches, on the constellation. */
+  brands: (Account & { short: string; tint: string; logo: string; family?: string; posts: Publication[] })[];
   otherAccounts: Account[];
+};
+
+/** Fit & Lift Toukh, Black Friday 2026. The scene times were checked against the published Reel. */
+const theInvestigation: Script = {
+  campaign: 'Black Friday – 20% Discount',
+  concept: 'The Investigation',
+  language: 'ar',
+  scenes: [
+    {
+      heading: 'المشهد الأول – بداية التحقيق', at: 5.5,
+      lines: [
+        { kind: 'dialogue', speaker: 'المحقق', text: 'إنت متهم إنك عرفت بالعرض وسكت!' },
+        { kind: 'dialogue', speaker: 'المتهم', text: 'عرض إيه يا باشا؟ أنا مش فاهم حاجة!' },
+        { kind: 'dialogue', speaker: 'المحقق', text: 'متستعبطش.. إحنا عارفين كل حاجة!' },
+      ],
+    },
+    {
+      heading: 'المشهد الثاني – كشف الأدلة', at: 13.3,
+      lines: [
+        { kind: 'direction', text: 'المحقق بيطلع صورة أو موبايل عليه إعلان Fit & Lift.' },
+        { kind: 'dialogue', speaker: 'المحقق', text: 'يوم الخميس الساعة 8، شفت إعلان إن Fit & Lift عاملين خصم 20% على الاشتراك بمناسبة Black Friday.' },
+        { kind: 'dialogue', speaker: 'المتهم', text: 'أيوه.. بس أنا مكنتش متأكد!' },
+        { kind: 'dialogue', speaker: 'المحقق', text: 'ومقولتش لصحابك ليه؟!' },
+        { kind: 'dialogue', speaker: 'المتهم', text: 'يا باشا كنت عايز ألحق أشترك الأول!' },
+      ],
+    },
+    {
+      heading: 'المشهد الثالث – الحكم', at: 29.3,
+      lines: [
+        { kind: 'direction', text: 'المحقق يقوم من مكانه بعصبية:' },
+        { kind: 'dialogue', speaker: 'المحقق', text: 'يعني قررت تحرم صحابك من خصم 20%؟!' },
+        { kind: 'dialogue', speaker: 'المتهم', text: 'يا باشا أنا حر!' },
+        { kind: 'dialogue', speaker: 'المحقق', text: 'حر؟! طب اسمع الحكم: كل أصحابك يعرفوا بالعرض.. وإنت تدفع تمن السكوت ده!' },
+      ],
+    },
+    {
+      heading: 'المشهد الأخير', at: 42.1,
+      lines: [
+        { kind: 'direction', text: 'Cut على لقطة للجيم وشخص بيقول:' },
+        { kind: 'voice-over', text: '«متبقاش زي صاحبنا.. الحق خصم 20% على اشتراكك في Fit & Lift بمناسبة Black Friday. وابعت لصاحبك اللي دايمًا بيخبي العروض!»' },
+      ],
+    },
+  ],
 };
 
 export const zeroToOne: Agency = {
@@ -97,19 +155,6 @@ export const zeroToOne: Agency = {
         },
       ],
     },
-    { name: 'Fit & Lift - طوخ', short: 'Fit & Lift', tint: '#4b9958', page: 'https://www.facebook.com/profile.php?id=100094435568480', logo: '/images/zero-to-one/fit.webp',
-      posts: [
-        {
-          date: '2026-12-07', language: 'ar',
-          source: 'https://www.facebook.com/story.php?story_fbid=1024611367363373&id=100094435568480',
-          preview: '/images/zero-to-one/kickboxing.webp',
-          title: { en: 'The first kickboxing class', ar: 'أول تمرينة كيك بوكسينج' },
-          note: { en: 'One question turns “I wish I could” into an invitation to try.', ar: 'سؤال بسيط بيحوّل «يا ريتني» لدعوة للتجربة.' },
-          alt: { en: 'A kickboxer facing a figure made of paper', ar: 'لاعبة كيك بوكسينج أمام مجسّم من الورق' },
-          caption: "أهو بدل ما تفضلي تقولي يا ريتني كنت أعرف أدافع عن نفسي.. إيه رأيك تتعلمي؟ 👀🥊\nمستنيينك في كلاس الكيك بوكسينج في Fit & Lift طوخ.\nابعتيلنا واعرفي مواعيد التمرين.",
-        },
-      ],
-    },
     { name: 'I-Swim Academy', short: 'I-Swim', tint: '#3389cb', page: 'https://www.facebook.com/banhaswimacademy', logo: '/images/zero-to-one/i-swim.webp',
       posts: [
         {
@@ -123,9 +168,79 @@ export const zeroToOne: Agency = {
         },
       ],
     },
+    { name: 'Fit & Lift - طوخ', short: 'Fit & Lift طوخ', family: 'fit-and-lift', tint: '#4b9958', page: 'https://www.facebook.com/profile.php?id=100094435568480', logo: '/images/zero-to-one/fit.webp',
+      posts: [
+        {
+          date: '2026-11-24', language: 'ar',
+          source: 'https://www.facebook.com/reel/1662789924694385/',
+          preview: '/images/zero-to-one/the-investigation.webp',
+          video: { file: '/videos/zero-to-one/the-investigation.mp4', seconds: 48.8 },
+          title: { en: 'The Investigation', ar: 'التحقيق' },
+          note: { en: 'Keeping a discount to yourself becomes a crime. The sentence: everyone finds out.', ar: 'اللي خبّى الخصم عن صحابه بقى متهم، والحكم إن الكل يعرف.' },
+          alt: { en: 'A man in a red hoodie covers his face while a Fit & Lift coach stands over him', ar: 'شاب بهودي أحمر مغطي وشه بإيده، ووراه كوتش من Fit & Lift' },
+          caption: "بلاش طمع و خلي الكل يستفاد معاك بعرض ال Black Friday من Fit and Lift ✅🔥",
+          script: theInvestigation,
+        },
+        {
+          date: '2026-12-07', language: 'ar',
+          source: 'https://www.facebook.com/story.php?story_fbid=1024611367363373&id=100094435568480',
+          preview: '/images/zero-to-one/kickboxing.webp',
+          title: { en: 'The first kickboxing class', ar: 'أول تمرينة كيك بوكسينج' },
+          note: { en: 'One question turns “I wish I could” into an invitation to try.', ar: 'سؤال بسيط بيحوّل «يا ريتني» لدعوة للتجربة.' },
+          alt: { en: 'A kickboxer facing a figure made of paper', ar: 'لاعبة كيك بوكسينج أمام مجسّم من الورق' },
+          caption: "أهو بدل ما تفضلي تقولي يا ريتني كنت أعرف أدافع عن نفسي.. إيه رأيك تتعلمي؟ 👀🥊\nمستنيينك في كلاس الكيك بوكسينج في Fit & Lift طوخ.\nابعتيلنا واعرفي مواعيد التمرين.",
+        },
+        {
+          date: '2026-12-14', language: 'ar',
+          source: 'https://www.facebook.com/reel/1149817074510438/',
+          preview: '/images/zero-to-one/training-mistakes.webp',
+          video: { file: '/videos/zero-to-one/training-mistakes.mp4', seconds: 62.9 },
+          title: { en: 'Small mistakes, big difference', ar: 'غلطات صغيرة بتفرق' },
+          note: { en: 'The caption promises a better session and leaves the mistakes for the Reel to show.', ar: 'الكابشن بيوعد بتمرينة أحسن، وبيسيب الغلطات نفسها للفيديو.' },
+          alt: { en: 'A coach watches a member squat with a loaded barbell', ar: 'كوتش بيتابع متدرب بيلعب سكوات بالبار' },
+          caption: "غلطات لو خدت بالك منها هتنقل تمرينتك في حتة تانيه خالص 🔥✅",
+        },
+        {
+          date: '2026-12-17', language: 'ar',
+          source: 'https://www.facebook.com/reel/4593457870927685/',
+          preview: '/images/zero-to-one/every-other-day.webp',
+          video: { file: '/videos/zero-to-one/every-other-day.mp4', seconds: 20.7 },
+          title: { en: 'The every-other-day friend', ar: 'صاحبك بتاع يوم آه ويوم لأ' },
+          note: { en: 'One line describes a friend everyone has. The days of the week on screen finish the joke.', ar: 'جملة واحدة عن صاحب كلنا عارفينه، وأيام الأسبوع على الشاشة بتكمّل النكتة.' },
+          alt: { en: 'Two friends lift dumbbells under the on-screen words “POV: Saturday”', ar: 'اتنين صحاب بيتمرنوا بالدمبلز، ومكتوب على الشاشة «POV: السبت»' },
+          caption: "صاحبك اللي بيتمرن يوم و سيبك يوم 😂😂✅",
+        },
+        {
+          date: '2026-12-20', language: 'ar',
+          source: 'https://www.facebook.com/reel/1894170534911914/',
+          preview: '/images/zero-to-one/busy-machines.webp',
+          video: { file: '/videos/zero-to-one/busy-machines.mp4', seconds: 41.1 },
+          title: { en: 'Busy machines? Not here', ar: 'الأجهزة زحمة؟ مش هنا' },
+          note: { en: 'The first line is a complaint every gym-goer knows. The second turns it around.', ar: 'أول سطر شكوى كل اللي بيتمرن عارفها، والسطر التاني بيقلبها.' },
+          alt: { en: 'People stand around a chest press machine that is already in use', ar: 'ناس واقفة حوالين جهاز صدر عليه حد بيتمرن' },
+          caption: "الأجهزه زحمه \nبس مش عندنا 😅✅",
+        },
+      ],
+    },
+    { name: 'FIT & LIFT GYM Quwaysna', short: 'Fit & Lift قويسنا', family: 'fit-and-lift', tint: '#7d9c2f', page: 'https://www.facebook.com/profile.php?id=100090471411581', logo: '/images/zero-to-one/fit.webp',
+      posts: [
+        {
+          date: '2026-12-22', language: 'ar',
+          source: 'https://www.facebook.com/reel/2151631385715292/',
+          preview: '/images/zero-to-one/el-naddaha.webp',
+          video: { file: '/videos/zero-to-one/el-naddaha.mp4', seconds: 38.1 },
+          title: { en: 'El-Naddaha knows your name', ar: 'النداهة عارفة اسمك' },
+          note: { en: 'The voice from Egyptian folk tales that calls people by name now has a New Year offer to announce.', ar: 'النداهة اللي في الحكايات بتنادي الناس بأساميهم، والمرة دي بتنادي على عروض رأس السنة.' },
+          alt: { en: 'A coach in a white cap tells a story in a dark, green-lit gym', ar: 'كوتش بكاب أبيض بيحكي حكاية في جيم ضلمة بإضاءة خضرا' },
+          caption: "واضح إن النداهة المرة دي مش بتنادي من فراغ! 😂👻\nلو سمعت اسمك بيتقال وإنت معدّي من قدام Fit & Lift، متخافش.. دي فرصتك تلحق عروض رأس السنه قبل ما النداهة تختفي تاني! 👀\nمستني إيه؟ تعالى اشترك قبل ما تنادي عليك بالاسم",
+        },
+      ],
+    },
   ],
   otherAccounts: [
     { name: 'كشري هند فرع فاقوس', page: 'https://www.facebook.com/koshry.hend', logo: '/images/zero-to-one/hend.webp' },
-    { name: 'FIT & LIFT GYM Quwaysna', page: 'https://www.facebook.com/profile.php?id=100090471411581', logo: '/images/zero-to-one/fit.webp' },
   ],
 };
+
+/** The page fragment that opens a publication, taken from its artwork's file name: /work/zero-to-one/#the-investigation */
+export const publicationId = (post: Publication) => post.preview.replace(/^.*\/|\.\w+$/g, '');

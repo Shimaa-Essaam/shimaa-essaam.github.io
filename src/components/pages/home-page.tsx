@@ -113,6 +113,7 @@ export function HomePage({ lang }: { lang: Language }) {
             <li className="service-row" key={service.number}>
               <h3>{service.name[lang]}</h3>
               <p>{service.text[lang]}</p>
+              {service.sample && <Link className="text-link" href={`${route(lang, `work/${service.sample.slug}`)}#${service.sample.post}`} transitionTypes={['nav-forward']}>{service.sample.label[lang]}<ArrowUpRight size={16} aria-hidden="true" /></Link>}
             </li>
           ))}
         </ul>

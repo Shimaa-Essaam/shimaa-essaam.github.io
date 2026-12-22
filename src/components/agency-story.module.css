@@ -31,6 +31,7 @@
 .orbit path, .orbit circle, .drift circle, .fan path { vector-effect: non-scaling-stroke; }
 .orbit:dir(rtl), .fan:dir(rtl) { transform: scaleX(-1); }
 .fan, .spoke { display: none; }
+.orbit .family { stroke: color-mix(in srgb, var(--ink) 55%, var(--bg)); stroke-width: 1.5; stroke-linejoin: round; }
 .trace { stroke: var(--ink); stroke-width: 2; animation: draw .75s var(--ease); }
 @keyframes draw { from { stroke-dasharray: 1700; stroke-dashoffset: 1700; } to { stroke-dasharray: 1700; stroke-dashoffset: 0; } }
 .root, .nodes button { position: absolute; translate: -50% -50%; }
@@ -57,7 +58,7 @@
 .nodes button[aria-pressed=true] .badge { scale: 1.08; box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--ink), 0 0 0 14px var(--wash), var(--shadow); }
 .nodes bdi {
   position: absolute; top: calc(100% + 12px); left: 50%; translate: -50% 0;
-  width: max-content; max-width: 165%; padding: 3px 10px;
+  white-space: nowrap; padding: 3px 10px;
   color: var(--text); background: var(--bg); border-radius: 24px;
   font-size: clamp(.875rem, 1.15vw, 1.125rem); line-height: 1.45; font-weight: 500;
 }
@@ -69,19 +70,25 @@
   background: var(--wash); border-radius: 12px; box-shadow: var(--shadow);
 }
 .paper::before { content:''; position:absolute; inset: 0; background: var(--wash); border:1px solid var(--thread); border-radius: inherit; transform: rotate(-1.25deg); z-index: -2; }
+/* The tilt moves a tall page's corners further, so a page with a Reel or a script turns less. */
+.paper:has([data-reel])::before { transform: rotate(-.8deg); }
+.paper:has([data-script])::before { transform: rotate(-.4deg); }
 .paper::after { content:''; position:absolute; inset: 0; background:var(--card); border-radius: inherit; border: 1px solid var(--line); box-shadow: 0 12px 30px #200d0f0b; z-index:-1; }
 .toolbar { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .toolbar h2 { font-size: clamp(1.625rem,2.1vw,2.125rem); line-height: 1.25; }
 .toolbar h2:has(bdi:dir(rtl)) { font-size: clamp(1.25rem,1.6vw,1.625rem); }
 .toolbar a { width: fit-content; gap: 8px; }
 .toolbar a svg { color: var(--ink); }
-.toolbar time { display: block; margin-top: 4px; color: var(--muted); font-size: var(--fs-small); line-height: 1.5; }
+.meta { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 4px; color: var(--muted); font-size: var(--fs-small); line-height: 1.5; }
+.meta span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 600; }
+.anchor { position: absolute; top: 0; }
 .toolbar a svg, .original svg { flex-shrink: 0; }
 .toolbar a:hover, .others a:hover { color: var(--ink); }
 .pager { flex: none; font-size: var(--fs-small); font-variant-numeric: tabular-nums; color: var(--muted); }
 .pager strong { color: var(--text); }
 .pager button { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); transition: background .2s, color .2s; }
 .pager button:hover { color: var(--bg); background: var(--ink); }
+.sheet[data-reel] { display: block; }
 .sheet { container-type: inline-size; display: grid; grid-template-columns: minmax(0,1fr) 36%; gap: 6%; align-items: center; padding-top: clamp(24px, 2vw, 36px); }
 .copy { display: flex; flex-direction: column; gap: 16px; }
 .intro h3 { font: italic 400 clamp(1.5rem, 2.1vw, 2.125rem)/1.18 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
@@ -103,8 +110,11 @@
 .print:hover img { transform: translateY(-3px); }
 .print:hover span { color: var(--ink); }
 .sequence { margin-top: 16px; justify-content: center; flex-wrap: wrap; gap: 10px; }
-.sequence button { width: min(44px, 25% - 8px); border-radius: 4px; overflow: hidden; }
-.sequence img { width: 100%; }
+.sequence button { position: relative; width: min(44px, 25% - 8px); border-radius: 4px; overflow: hidden; }
+.sequence:has(:nth-child(5)) button { width: min(44px, 20% - 8px); }
+.sequence img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+/* A play mark tells a Reel from a still post in the same strip. */
+.sequence svg { position: absolute; bottom: 3px; inset-inline-end: 3px; box-sizing: content-box; padding: 3px; border-radius: 50%; color: #fff; background: #1a1516d9; }
 .sequence button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sequence button:focus-visible { outline: 3px dashed var(--text); outline-offset: 4px; }
 /* Keep a series beside the print when both fit without shrinking it below 200px. */
@@ -112,7 +122,7 @@
   .art:has(.sequence) { width: 100%; display: flex; align-items: center; gap: 16px; }
   .print { min-width: 0; }
   .sequence { flex: none; flex-direction: column; gap: 14px; margin-top: 0; }
-  .sequence button { width: 44px; }
+  .sequence button, .sequence:has(:nth-child(5)) button { width: 44px; }
 }
 .others {
   display: grid;
@@ -141,6 +151,7 @@
   border-top: 1px solid var(--thread);
   z-index: -1;
 }
+.accounts:has(a:only-child)::before { content: none; }
 .accounts a {
   display: flex;
   flex-direction: column;
@@ -203,11 +214,20 @@
   .accountText bdi { font-size: 1.25rem; }
 }
 
+@media (min-width: 1001px) and (max-width: 1150px) {
+  .nodes bdi { padding-inline: 5px; }
+}
+/* A script is longer than the map, so the brands stay beside it while it is read. */
+@media (min-width: 1001px) and (min-height: 700px) {
+  .map { position: sticky; top: calc(var(--header-height) + 8px); }
+}
 @media (max-width: 1000px) {
   .header { display: block; }
   .header > p { max-width: none; margin-top: 10px; font-size: var(--fs-body); }
   .spread { display: block; padding-block: 4px 36px; }
   .paper::before { transform: rotate(-1deg); }
+  .paper:has([data-reel])::before { transform: rotate(-.6deg); }
+  .paper:has([data-script])::before { transform: rotate(-.25deg); }
 }
 @media (min-width: 561px) and (max-width: 1000px) {
   .map { margin-block: 0; display: flex; flex-direction: column; align-items: center; aspect-ratio: auto; background: none; }
@@ -219,7 +239,7 @@
   .nodes { width: 100%; display: flex; }
   .nodes button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; aspect-ratio: auto; padding-bottom: 32px; border-radius: 6px; }
   .nodes .badge { width: min(76%,88px); }
-  .nodes bdi { position: static; translate: none; max-width: 100%; margin-top: 14px; font-size: var(--fs-small); padding: 4px; }
+  .nodes bdi { position: static; translate: none; white-space: normal; max-width: 100%; margin-top: 14px; font-size: var(--fs-small); padding: 4px; }
   .nodes button[aria-pressed=true]::after { content:''; position: absolute; bottom: 0; height: 32px; width: 2px; background: var(--ink); }
   .nodes button[aria-pressed=true] .badge { scale: 1; box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
   .paper { scroll-margin-top: 170px; }
@@ -246,15 +266,15 @@
   .copy { gap: 10px; }
   .byline, .original { margin-top: 0; }
   .intro p { font-size: .9375rem; }
-  .toolbar time { font-size: .8125rem; }
+  .meta { font-size: .8125rem; }
 }
 @media (max-width: 560px) {
   /* Keep the six labels clear of the central seal on narrow screens. */
   .map { width: min(100%, 380px); margin: 40px auto 52px; }
   .connector { display: none; }
   .spoke { display: block; }
-  .nodes bdi { top: calc(100% + 9px); max-width: 185%; padding: 2px 4px; }
-  .nodes button:first-child bdi { top: auto; bottom: calc(100% + 9px); }
+  .nodes bdi { top: calc(100% + 9px); padding: 2px 4px; }
+  .nodes button:last-child bdi { top: auto; bottom: calc(100% + 9px); }
   .root svg:last-child { width: 21px; height: 21px; }
 }
 @media (max-width: 360px) {
