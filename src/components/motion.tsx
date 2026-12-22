@@ -39,7 +39,7 @@ export function Words({ text, from = 0 }: { text: string; from?: number }) {
  * wrong order. The text itself is unchanged.
  */
 export function KeepNames({ text }: { text: string }) {
-  return text.split(/([A-Za-z]+(?: (?:& )?[A-Za-z]+)+)/).map((part, i) => (i % 2 ? <span key={i} className="keep">{part}</span> : part));
+  return text.split(/([A-Za-z]+(?: (?:& )?[A-Za-z]+){1,3})/).map((part, i) => (i % 2 ? <span key={i} className="keep">{part}</span> : part));
 }
 
 /**

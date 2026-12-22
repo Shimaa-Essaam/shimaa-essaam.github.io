@@ -254,7 +254,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
               <>
                 <div key={post.source} className={styles.copy}>
                   {intro}
-                  <p className={styles.byline}><PenLine size={17} aria-hidden="true" />{t('My caption', 'النص اللي كتبته')}</p>
+                  <p className={styles.byline}><PenLine size={17} aria-hidden="true" />{t('My caption', 'الكابشن بتاعي')}</p>
                   {caption}
                   {original}
                 </div>

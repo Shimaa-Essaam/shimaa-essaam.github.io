@@ -33,7 +33,7 @@ export function ReelSheet({ post, lang, intro, caption, original, sequence, arab
   const src = asset(post.video.file);
   const scenes = script?.scenes ?? [];
 
-  // Fullscreen hands over to the browser's own controls, and leaving the post stops the sound.
+  // Fullscreen hands over to the browser's own controls, clicks included, and leaving the post stops the sound.
   useEffect(() => {
     const video = player.current;
     if (!video) return;
@@ -68,7 +68,9 @@ export function ReelSheet({ post, lang, intro, caption, original, sequence, arab
   function enlarge() {
     const video = player.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
     if (video?.requestFullscreen) video.requestFullscreen().catch(() => {});
+    // An iPhone can only enlarge a video that has started loading, and it needs a tap to load one.
     else if (video?.readyState) video.webkitEnterFullscreen?.();
+    else play();
   }
 
   return (
@@ -77,7 +79,7 @@ export function ReelSheet({ post, lang, intro, caption, original, sequence, arab
 
       <div className={styles.film}>
         <figure>
-          <div ref={frame} className={styles.frame} data-status={status} onClick={toggle}>
+          <div ref={frame} className={styles.frame} data-status={status} onClick={() => { if (!player.current?.controls) toggle(); }}>
             <video
               ref={player}
               src={src}
@@ -135,7 +137,7 @@ export function ReelSheet({ post, lang, intro, caption, original, sequence, arab
       <div className={styles.words}>
         {script
           ? <Words lang={lang} caption={caption} script={<ScriptPage script={script} lang={lang} arabic={arabic} time={time} length={length} onPlay={playScene} />} />
-          : <><p className={styles.label}><PenLine size={17} aria-hidden="true" />{t('My caption', 'النص اللي كتبته')}</p>{caption}</>}
+          : <><p className={styles.label}><PenLine size={17} aria-hidden="true" />{t('My caption', 'الكابشن بتاعي')}</p>{caption}</>}
       </div>
     </div>
   );
@@ -146,7 +148,7 @@ function Words({ lang, script, caption }: { lang: Language; script: ReactNode; c
   const [panel, setPanel] = useState<'script' | 'caption'>('script');
   const tabs = [
     { id: 'script', label: pick(lang, 'My script', 'السكريبت بتاعي'), icon: <ScrollText size={17} aria-hidden="true" /> },
-    { id: 'caption', label: pick(lang, 'My caption', 'النص اللي كتبته'), icon: <PenLine size={17} aria-hidden="true" /> },
+    { id: 'caption', label: pick(lang, 'My caption', 'الكابشن بتاعي'), icon: <PenLine size={17} aria-hidden="true" /> },
   ] as const;
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -206,7 +208,7 @@ function ScriptPage({ script, lang, arabic, time, length, onPlay }: { script: Sc
           );
         })}
       </ol>
-      <p className={styles.aside}>{t('This is the script as I wrote it. Some lines changed on camera.', 'ده السكريبت زي ما كتبته. بعض الجمل اتغيّرت وقت التصوير.')}</p>
+      <p className={styles.aside}>{t('This is the original script. Some lines are worded differently in the published video.', 'ده السكريبت الأصلي. بعض الجمل اتقالت بصيغة مختلفة في الفيديو المنشور.')}</p>
     </>
   );
 }

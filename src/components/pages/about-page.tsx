@@ -50,7 +50,7 @@ export function AboutPage({ lang }: { lang: Language }) {
               {facebookLink('Zero to One')}
             </div>
             <div>
-              <p>{t('I write Facebook captions and Reel scripts for brands in food, healthcare, fitness and sports. I adapt my writing to each brand’s voice and audience, choosing when to open with a question, tell a story or get straight to the offer.', 'بكتب منشورات فيسبوك وسكريبتات ريلز لبراندات في مجالات المطاعم والرعاية الصحية واللياقة البدنية والرياضة. لكل براند طريقته في الكلام، وبحسب الجمهور وهدف المنشور بختار إمتى أبدأ بسؤال، وإمتى أحكي حكاية أو أدخل في تفاصيل العرض على طول.')}</p>
+              <p>{t('I write Facebook captions for brands in food, healthcare, fitness and sports, and I wrote the script for a Fit & Lift Reel. I adapt my writing to each brand’s voice and audience, choosing when to open with a question, tell a story or get straight to the offer.', 'بكتب منشورات فيسبوك لبراندات في مجالات المطاعم والرعاية الصحية واللياقة البدنية والرياضة، وكتبت سكريبت ريل لجيم Fit\u00a0&\u00a0Lift. لكل براند طريقته في الكلام، وبحسب الجمهور وهدف المنشور بختار إمتى أبدأ بسؤال، وإمتى أحكي حكاية أو أدخل في تفاصيل العرض على طول.')}</p>
               <Link className="text-link" href={route(lang, 'work/zero-to-one')}>{t('Read the captions and a script', 'اقرأ المنشورات وسكريبت')} <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
           </li>
