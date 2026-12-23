@@ -235,6 +235,14 @@
   .accountText bdi { font-size: 1.25rem; }
 }
 
+/* The page starts beside the title instead of below it, so a video and its controls are on the first screen. */
+@media (min-width: 1001px) {
+  .story { display: grid; grid-template: auto auto 1fr / 39% minmax(0, 1fr); align-items: start; }
+  .kicker, .others { grid-column: 1 / -1; }
+  .header { flex-direction: column; align-items: start; gap: 8px; }
+  .spread { display: contents; }
+  .paper { grid-area: 2 / 2 / span 2; margin-block: 14px 40px; }
+}
 @media (min-width: 1001px) and (max-width: 1150px) {
   .nodes bdi { padding-inline: 5px; }
 }
@@ -309,10 +317,11 @@
   .kicker p { border-inline-start: 1px solid var(--line); padding-inline-start: 24px; }
   .story :global(.back-link) { margin-bottom: 0; }
   .header h1:lang(en) { font-size: clamp(3.5rem,5.2vw,5.5rem); }
-  .header { padding-bottom: 8px; }
+  .header { gap: 2px; padding-bottom: 0; }
   .header h1:lang(en) { margin-top: 0; }
-  .map { margin-block: 10px; }
-  .paper { --pad-end: 22px; }
+  /* As large as the window allows, and always touching the page its thread leads to. */
+  .map { justify-self: end; width: min(100%, max(370px, 100svh - 300px)); margin-block: 10px 0; }
+  .paper { --pad-end: 22px; margin-top: 6px; }
   .sheet { padding-top: 20px; }
   .toolbar { padding-bottom: 14px; }
 }

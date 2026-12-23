@@ -102,38 +102,40 @@ export function Screen({ video, player, film, source, title, lang, marks }: {
   const poster = asset(film.preview);
   return (
     <div className={styles.film}>
-      <Glow video={video} poster={poster} running={status === 'playing'} />
-      <div className={styles.frame} data-status={status}>
-        <video ref={video} src={src} poster={poster} preload="none" playsInline width="720" height="1280" aria-label={`${title}. ${film.alt[lang]}`}
-          onClick={() => { if (!video.current?.controls) toggle(); }} {...events}>
-          <a href={src}>{t('Open video', 'فتح الفيديو')}</a>
-        </video>
-        <span className={styles.disc} aria-hidden="true"><Play size={26} fill="currentColor" /></span>
-        <button type="button" aria-pressed={muted} aria-label={t('Mute', 'كتم الصوت')} onClick={player.mute}>
-          {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
-        </button>
-        <button type="button" aria-label={t('Full screen', 'ملء الشاشة')} onClick={player.enlarge}><Maximize size={17} aria-hidden="true" /></button>
-      </div>
-
-      {/* Time runs left to right on a video in both languages. */}
-      <div className={styles.controls} role="group" aria-label={t('Video controls', 'التحكم في الفيديو')} dir="ltr">
-        <button type="button" onClick={toggle} aria-label={running ? t('Pause', 'إيقاف مؤقت') : t('Play the video', 'تشغيل الفيديو')}>
-          {running ? <Pause size={18} fill="currentColor" aria-hidden="true" /> : <Play size={18} fill="currentColor" aria-hidden="true" />}
-        </button>
-        <div>
-          <div className={styles.track} style={{ '--at': time / length } as CSSProperties}>
-            <input type="range" min={0} max={length} step={0.1} value={Math.min(time, length)} onChange={(event) => seek(Number(event.target.value))}
-              aria-label={t('Position in the video', 'مكان التشغيل في الفيديو')} aria-valuetext={`${clock(time)} / ${clock(length)}`} />
-            {marks.map((at) => <i key={at} style={{ '--at': at / length } as CSSProperties} />)}
-          </div>
-          <p><strong>{clock(time)}</strong> <span>{clock(length)}</span></p>
+      <div className={styles.seat}>
+        <Glow video={video} poster={poster} running={status === 'playing'} />
+        <div className={styles.frame} data-status={status}>
+          <video ref={video} src={src} poster={poster} preload="none" playsInline width="720" height="1280" aria-label={`${title}. ${film.alt[lang]}`}
+            onClick={() => { if (!video.current?.controls) toggle(); }} {...events}>
+            <a href={src}>{t('Open video', 'فتح الفيديو')}</a>
+          </video>
+          <span className={styles.disc} aria-hidden="true"><Play size={26} fill="currentColor" /></span>
+          <button type="button" aria-pressed={muted} aria-label={t('Mute', 'كتم الصوت')} onClick={player.mute}>
+            {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+          </button>
+          <button type="button" aria-label={t('Full screen', 'ملء الشاشة')} onClick={player.enlarge}><Maximize size={17} aria-hidden="true" /></button>
         </div>
+
+        {/* Time runs left to right on a video in both languages. */}
+        <div className={styles.controls} role="group" aria-label={t('Video controls', 'التحكم في الفيديو')} dir="ltr">
+          <button type="button" onClick={toggle} aria-label={running ? t('Pause', 'إيقاف مؤقت') : t('Play the video', 'تشغيل الفيديو')}>
+            {running ? <Pause size={18} fill="currentColor" aria-hidden="true" /> : <Play size={18} fill="currentColor" aria-hidden="true" />}
+          </button>
+          <div>
+            <div className={styles.track} style={{ '--at': time / length } as CSSProperties}>
+              <input type="range" min={0} max={length} step={0.1} value={Math.min(time, length)} onChange={(event) => seek(Number(event.target.value))}
+                aria-label={t('Position in the video', 'مكان التشغيل في الفيديو')} aria-valuetext={`${clock(time)} / ${clock(length)}`} />
+              {marks.map((at) => <i key={at} style={{ '--at': at / length } as CSSProperties} />)}
+            </div>
+            <p><strong>{clock(time)}</strong> <span>{clock(length)}</span></p>
+          </div>
+        </div>
+        {status === 'failed' && (
+          <p role="alert" className={styles.failed}>
+            {t('The video didn’t load.', 'الفيديو ماحمّلش.')} <a href={source} target="_blank" rel="noopener noreferrer">{t('Watch it on Facebook', 'اتفرج عليه على فيسبوك')}</a>
+          </p>
+        )}
       </div>
-      {status === 'failed' && (
-        <p role="alert" className={styles.failed}>
-          {t('The video didn’t load.', 'الفيديو ماحمّلش.')} <a href={source} target="_blank" rel="noopener noreferrer">{t('Watch it on Facebook', 'اتفرج عليه على فيسبوك')}</a>
-        </p>
-      )}
     </div>
   );
 }
