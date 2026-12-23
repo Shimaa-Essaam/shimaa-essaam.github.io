@@ -235,10 +235,11 @@
   .accountText bdi { font-size: 1.25rem; }
 }
 
-/* The page starts beside the title instead of below it, so a video and its controls are on the first screen. */
+/* The page starts beside the title instead of below it, so a video and its controls are on the first screen.
+   This grid ends with the page, which is also where the pinned map has to stop. */
 @media (min-width: 1001px) {
-  .story { display: grid; grid-template: auto auto 1fr / 39% minmax(0, 1fr); align-items: start; }
-  .kicker, .others { grid-column: 1 / -1; }
+  .opening { display: grid; grid-template: auto auto 1fr / 39% minmax(0, 1fr); align-items: start; }
+  .kicker { grid-column: 1 / -1; }
   .header { flex-direction: column; align-items: start; gap: 8px; }
   .spread { display: contents; }
   .paper { grid-area: 2 / 2 / span 2; margin-block: 14px 40px; }

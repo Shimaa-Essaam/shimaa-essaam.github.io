@@ -200,92 +200,94 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
 
   return (
     <article ref={story} className={`container ${styles.story}`}>
-      <div className={styles.kicker}>
-        <Link href={route(lang, 'work')} className="back-link" transitionTypes={['nav-back']}><ArrowLeft className="flip-rtl" size={17} aria-hidden="true" />{t('Back to all work', 'الرجوع لكل الأعمال')}</Link>
-        <p className="eyebrow">{project.subtitle[lang]}</p>
-      </div>
-      <header className={styles.header}>
-        <h1 lang="en" dir="ltr">{project.brand.split(' ').slice(0, -1).join(' ')} <em>{project.brand.split(' ').at(-1)}.</em></h1>
-        <p>{t('Choose a brand to read the captions and scripts I wrote for it.', 'اختار براند واقرأ الكابشن والسكريبتات اللي كتبتها.')}</p>
-      </header>
-
-      <div className={styles.spread} style={{ '--tint': brand.tint } as CSSProperties}>
-        <div className={styles.map}>
-          <div className={styles.root}>
-            <svg viewBox="0 0 160 160" aria-hidden="true">
-              <defs><path id="seal" d="M80 80 m-67 0 a67 67 0 1 1 134 0 a67 67 0 1 1 -134 0" /></defs>
-              <text><textPath href="#seal" textLength="418">✳ SHIMAA ESSAM ✳ CONTENT CREATOR </textPath></text>
-            </svg>
-            <a href={brandPages[project.brand]} {...external} aria-label={`${project.brand} · Facebook`}>
-              <span><img src={asset(project.cover)} alt="" width="112" height="112" /></span>
-              {open}
-            </a>
-          </div>
-          <Branches brands={brands} selected={brands.indexOf(brand)} />
-          <div className={styles.nodes} role="group" aria-label={t('Choose a brand', 'اختار براند')}>
-            {brands.map((item, i) => {
-              const { x, y } = point(i, brands.length);
-              return (
-                <button key={item.page} style={{ insetInlineStart: x + '%', top: y + '%', '--i': i } as CSSProperties} aria-pressed={item === brand} aria-controls="publication"
-                  onClick={() => chooseBrand(item)}>
-                  <span className={styles.badge}><img src={asset(item.logo)} width="112" height="112" alt="" /></span>
-                  <bdi className={arabic.className}>{item.short}</bdi>
-                </button>
-              );
-            })}
-          </div>
+      <div className={styles.opening}>
+        <div className={styles.kicker}>
+          <Link href={route(lang, 'work')} className="back-link" transitionTypes={['nav-back']}><ArrowLeft className="flip-rtl" size={17} aria-hidden="true" />{t('Back to all work', 'الرجوع لكل الأعمال')}</Link>
+          <p className="eyebrow">{project.subtitle[lang]}</p>
         </div>
+        <header className={styles.header}>
+          <h1 lang="en" dir="ltr">{project.brand.split(' ').slice(0, -1).join(' ')} <em>{project.brand.split(' ').at(-1)}.</em></h1>
+          <p>{t('Choose a brand to read the captions and scripts I wrote for it.', 'اختار براند واقرأ الكابشن والسكريبتات اللي كتبتها.')}</p>
+        </header>
 
-        <section ref={reader} id="publication" className={styles.paper} aria-labelledby="brand-name">
-          {all.map(item => <span key={item.id} id={item.id} className={styles.anchor} />)}
-          <div className={styles.toolbar}>
-            <div>
-              <h2 id="brand-name"><a href={brand.page} {...external} aria-label={`${brand.name} · Facebook`}><bdi dir="auto">{brand.name}</bdi> {open}</a></h2>
-              <p className={styles.meta}>
-                <time dateTime={post.date}>{date.format(new Date(post.date))}</time>
-                <span><kind.Icon size={14} aria-hidden="true" />{kind[lang]}</span>
-              </p>
+        <div className={styles.spread} style={{ '--tint': brand.tint } as CSSProperties}>
+          <div className={styles.map}>
+            <div className={styles.root}>
+              <svg viewBox="0 0 160 160" aria-hidden="true">
+                <defs><path id="seal" d="M80 80 m-67 0 a67 67 0 1 1 134 0 a67 67 0 1 1 -134 0" /></defs>
+                <text><textPath href="#seal" textLength="418">✳ SHIMAA ESSAM ✳ CONTENT CREATOR </textPath></text>
+              </svg>
+              <a href={brandPages[project.brand]} {...external} aria-label={`${project.brand} · Facebook`}>
+                <span><img src={asset(project.cover)} alt="" width="112" height="112" /></span>
+                {open}
+              </a>
             </div>
-            {brand.posts.length > 1 && (
-              <div className={styles.sequence} role="group" aria-label={t('Work for this brand', 'شغل البراند')}>
-                {brand.posts.map((item, i) => {
-                  const { Icon, [lang]: label } = kindOf(item);
-                  const video = filmOf(item);
-                  const picture = item.kind === 'post' ? item : video;
-                  return (
-                    <button key={item.id} aria-pressed={item === post} onClick={() => select(all.indexOf(item))}>
-                      {picture ? <img src={asset(picture.preview)} alt="" width="32" height="40" /> : <span className={styles.leaf}><Icon size={17} aria-hidden="true" /></span>}
-                      {video && <Play size={10} fill="currentColor" aria-hidden="true" />}
-                      <span className="sr-only">{label} {i + 1}: {item.title[lang]}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <div className={styles.pager} role="group" aria-label={t('Browse all work', 'تصفّح كل الشغل')}>
-              <button onClick={() => step(-1)} aria-label={t('Previous piece', 'القطعة السابقة')}><ArrowLeft className="flip-rtl" size={18} /></button>
-              <span dir="ltr"><strong key={index}>{String(index + 1).padStart(2, '0')}</strong> / {String(all.length).padStart(2, '0')}</span>
-              <button onClick={() => step(1)} aria-label={t('Next piece', 'القطعة التالية')}><ArrowRight className="flip-rtl" size={18} /></button>
-            </div>
-          </div>
-          <p className="sr-only" role="status"><bdi>{brand.name}</bdi> · {index + 1} / {all.length} · {kind[lang]} · {post.title[lang]} · <bdi lang={post.language}>{post.caption}</bdi></p>
-          <div key={post.id} className={styles.sheet} data-kind={post.kind} style={{ '--turn': turn } as CSSProperties}>
-            {(post.kind === 'script' || post.kind === 'reel') && <Stage post={post} lang={lang} title={title} caption={caption} original={original} arabic={arabic.className} />}
-            {post.kind === 'caption' && <div className={styles.copy}>{intro}{byline}{caption}{original}</div>}
-            {post.kind === 'post' && (
-              <>
-                <div className={styles.copy}>{intro}{byline}{caption}{original}</div>
-                <div className={styles.art}>
-                  <button className={styles.print} onClick={event => enlarge(event, post)}
-                    aria-haspopup="dialog" aria-label={t('Enlarge artwork', 'تكبير الصورة')}>
-                    <img src={asset(post.preview)} width="600" height="750" alt={post.alt[lang]} />
-                    <span><Maximize2 size={14} aria-hidden="true" />{t('Enlarge artwork', 'تكبير الصورة')}</span>
+            <Branches brands={brands} selected={brands.indexOf(brand)} />
+            <div className={styles.nodes} role="group" aria-label={t('Choose a brand', 'اختار براند')}>
+              {brands.map((item, i) => {
+                const { x, y } = point(i, brands.length);
+                return (
+                  <button key={item.page} style={{ insetInlineStart: x + '%', top: y + '%', '--i': i } as CSSProperties} aria-pressed={item === brand} aria-controls="publication"
+                    onClick={() => chooseBrand(item)}>
+                    <span className={styles.badge}><img src={asset(item.logo)} width="112" height="112" alt="" /></span>
+                    <bdi className={arabic.className}>{item.short}</bdi>
                   </button>
-                </div>
-              </>
-            )}
+                );
+              })}
+            </div>
           </div>
-        </section>
+
+          <section ref={reader} id="publication" className={styles.paper} aria-labelledby="brand-name">
+            {all.map(item => <span key={item.id} id={item.id} className={styles.anchor} />)}
+            <div className={styles.toolbar}>
+              <div>
+                <h2 id="brand-name"><a href={brand.page} {...external} aria-label={`${brand.name} · Facebook`}><bdi dir="auto">{brand.name}</bdi> {open}</a></h2>
+                <p className={styles.meta}>
+                  <time dateTime={post.date}>{date.format(new Date(post.date))}</time>
+                  <span><kind.Icon size={14} aria-hidden="true" />{kind[lang]}</span>
+                </p>
+              </div>
+              {brand.posts.length > 1 && (
+                <div className={styles.sequence} role="group" aria-label={t('Work for this brand', 'شغل البراند')}>
+                  {brand.posts.map((item, i) => {
+                    const { Icon, [lang]: label } = kindOf(item);
+                    const video = filmOf(item);
+                    const picture = item.kind === 'post' ? item : video;
+                    return (
+                      <button key={item.id} aria-pressed={item === post} onClick={() => select(all.indexOf(item))}>
+                        {picture ? <img src={asset(picture.preview)} alt="" width="32" height="40" /> : <span className={styles.leaf}><Icon size={17} aria-hidden="true" /></span>}
+                        {video && <Play size={10} fill="currentColor" aria-hidden="true" />}
+                        <span className="sr-only">{label} {i + 1}: {item.title[lang]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <div className={styles.pager} role="group" aria-label={t('Browse all work', 'تصفّح كل الشغل')}>
+                <button onClick={() => step(-1)} aria-label={t('Previous piece', 'القطعة السابقة')}><ArrowLeft className="flip-rtl" size={18} /></button>
+                <span dir="ltr"><strong key={index}>{String(index + 1).padStart(2, '0')}</strong> / {String(all.length).padStart(2, '0')}</span>
+                <button onClick={() => step(1)} aria-label={t('Next piece', 'القطعة التالية')}><ArrowRight className="flip-rtl" size={18} /></button>
+              </div>
+            </div>
+            <p className="sr-only" role="status"><bdi>{brand.name}</bdi> · {index + 1} / {all.length} · {kind[lang]} · {post.title[lang]} · <bdi lang={post.language}>{post.caption}</bdi></p>
+            <div key={post.id} className={styles.sheet} data-kind={post.kind} style={{ '--turn': turn } as CSSProperties}>
+              {(post.kind === 'script' || post.kind === 'reel') && <Stage post={post} lang={lang} title={title} caption={caption} original={original} arabic={arabic.className} />}
+              {post.kind === 'caption' && <div className={styles.copy}>{intro}{byline}{caption}{original}</div>}
+              {post.kind === 'post' && (
+                <>
+                  <div className={styles.copy}>{intro}{byline}{caption}{original}</div>
+                  <div className={styles.art}>
+                    <button className={styles.print} onClick={event => enlarge(event, post)}
+                      aria-haspopup="dialog" aria-label={t('Enlarge artwork', 'تكبير الصورة')}>
+                      <img src={asset(post.preview)} width="600" height="750" alt={post.alt[lang]} />
+                      <span><Maximize2 size={14} aria-hidden="true" />{t('Enlarge artwork', 'تكبير الصورة')}</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
+        </div>
       </div>
 
       {otherAccounts.length > 0 && (
