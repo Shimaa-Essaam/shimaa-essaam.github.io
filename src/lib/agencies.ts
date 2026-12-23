@@ -1,10 +1,12 @@
 import type { Bilingual, Language } from './content';
 
-/** One line of a screenplay page: spoken, a direction, the writer's note to the actors, or read over the picture. */
-export type ScriptLine =
-  | { kind: 'dialogue'; speaker: string; text: string }
-  | { kind: 'direction' | 'note' | 'voice-over'; text: string };
-export type ScriptScene = { heading: string; lines: ScriptLine[] };
+/**
+ * One line of a screenplay page: spoken, a direction, the writer's note to the actors, or read over the picture.
+ * `at` lists the seconds where the line is heard or seen in the script's film. A line the film leaves out has none.
+ */
+export type ScriptLine = { at?: number[]; text: string } & ({ kind: 'dialogue'; speaker: string } | { kind: 'direction' | 'note' | 'voice-over' });
+/** `still` is a frame of the scene from the script's film. A scene that is only in the script has none. */
+export type ScriptScene = { heading: string; still?: string; lines: ScriptLine[] };
 /** An original script, word for word. Never a transcript of a video, and never the caption. */
 export type Script = { campaign: Bilingual; concept: string; language: Language; scenes: ScriptScene[] };
 
@@ -18,7 +20,7 @@ export type Film = Artwork & { video: { file: string; seconds: number } };
  * - `post`: a caption beside the artwork it was published with.
  * - `reel`: a caption beside a playable video.
  * - `caption`: the caption on its own.
- * - `script`: an original script to read, with its caption. `film` adds the published video beside that caption.
+ * - `script`: an original script to read, with its caption. `film` adds the published video, which plays beside the script.
  * This file is sent to the browser. A `caption`, or a `script` without a `film`, carries no image or video, so keep those out.
  */
 export type Post = Entry & Artwork & { kind: 'post' };
@@ -78,36 +80,39 @@ const theInvestigation: Script = {
   ],
 };
 
-/** Fit & Lift Toukh, New Year offer. Copied from Shimaa's document, spelling and punctuation included. */
+/** Fit & Lift Toukh, New Year offer. Copied from Shimaa's document, spelling and punctuation included. The times were checked against the published video. */
 const procrastinationClinic: Script = {
-  campaign: { en: 'New Year offer, 20% off', ar: 'عرض السنة الجديدة، خصم ٢٠٪' },
+  campaign: { en: 'New Year offer', ar: 'عرض السنة الجديدة' },
   concept: 'عيادة علاج التأجيل',
   language: 'ar',
   scenes: [
     {
       heading: 'في أول الفيديو:',
+      still: '/images/zero-to-one/procrastination-clinic/opening.webp',
       lines: [
-        { kind: 'direction', text: 'عيادة علاج التأجيل — على اليافطه قبل ما يخش المكتب' },
+        { kind: 'direction', text: 'عيادة علاج التأجيل — على اليافطه قبل ما يخش المكتب', at: [0] },
         { kind: 'note', text: 'المريض بيتعامل انوا مدمن ومش طايق نفسوا' },
       ],
     },
     {
       heading: 'المشهد ١ —',
+      still: '/images/zero-to-one/procrastination-clinic/scene-1.webp',
       lines: [
-        { kind: 'direction', text: 'المريض بيخش بيجري، بيمسح عرقه، وبيقعد على طرف الكرسي ورجله بتخبط في الأرض.' },
-        { kind: 'dialogue', speaker: 'المريض', text: 'يا دكتور أنا مش ماشي. كل ما أقول هبدأ جيم، أرجع في كلامي.' },
-        { kind: 'dialogue', speaker: 'الدكتور', text: 'اهدى كده وقولى. آخر مرة نزلت الجيم إمتى؟' },
-        { kind: 'dialogue', speaker: 'المريض', text: '(بيسكت ويبص في الهوا) مش فاكر… بس فاكر إني كنت ناوي.' },
-        { kind: 'dialogue', speaker: 'الدكتور', text: 'يعني ولا مرة.' },
+        { kind: 'direction', text: 'المريض بيخش بيجري، بيمسح عرقه، وبيقعد على طرف الكرسي ورجله بتخبط في الأرض.', at: [0.7] },
+        { kind: 'dialogue', speaker: 'المريض', text: 'يا دكتور أنا مش ماشي. كل ما أقول هبدأ جيم، أرجع في كلامي.', at: [5.2] },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'اهدى كده وقولى. آخر مرة نزلت الجيم إمتى؟', at: [10.4] },
+        { kind: 'dialogue', speaker: 'المريض', text: '(بيسكت ويبص في الهوا) مش فاكر… بس فاكر إني كنت ناوي.', at: [12.9] },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'يعني ولا مرة.', at: [16.6] },
         { kind: 'dialogue', speaker: 'المريض', text: 'كنت ناوي بجد يا دكتور.' },
       ],
     },
     {
       heading: 'المشهد ٢ —',
+      still: '/images/zero-to-one/procrastination-clinic/scene-2.webp',
       lines: [
-        { kind: 'dialogue', speaker: 'الدكتور', text: 'بتقول هبدأ السبت؟' },
-        { kind: 'dialogue', speaker: 'المريض', text: '(بيتنرفز) كل سبت يا دكتور! السبت بقى بيجيلي في الكابوس.' },
-        { kind: 'dialogue', speaker: 'الدكتور', text: 'ليه بس؟' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'بتقول هبدأ السبت؟', at: [17.8] },
+        { kind: 'dialogue', speaker: 'المريض', text: '(بيتنرفز) كل سبت يا دكتور! السبت بقى بيجيلي في الكابوس.', at: [19.6, 21.8] },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'ليه بس؟', at: [21.2] },
         { kind: 'dialogue', speaker: 'المريض', text: 'لأن كل حاجة في الدنيا بتبدأ السبت… وأنا قاعد مستني السبت.' },
       ],
     },
@@ -124,26 +129,28 @@ const procrastinationClinic: Script = {
     },
     {
       heading: 'المشهد ٤ —',
+      still: '/images/zero-to-one/procrastination-clinic/scene-4.webp',
       lines: [
-        { kind: 'dialogue', speaker: 'الدكتور', text: 'بس أنا عندي الدوا.' },
-        { kind: 'dialogue', speaker: 'المريض', text: 'قول بسرعه انا تعبت.' },
-        { kind: 'dialogue', speaker: 'الدكتور', text: 'مش دوا. ده مكان.' },
-        { kind: 'dialogue', speaker: 'المريض', text: 'مكان إيه؟' },
-        { kind: 'dialogue', speaker: 'الدكتور', text: 'جيم اسمه فيت اند ليفت.' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'بس أنا عندي الدوا.', at: [23.1] },
+        { kind: 'dialogue', speaker: 'المريض', text: 'قول بسرعه انا تعبت.', at: [24.6] },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'مش دوا. ده مكان.', at: [25.7] },
+        { kind: 'dialogue', speaker: 'المريض', text: 'مكان إيه؟', at: [27] },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'جيم اسمه فيت اند ليفت.', at: [27.8] },
         { kind: 'direction', text: '(السكرتيرة بتخبط وبتفتح الباب)' },
         { kind: 'dialogue', speaker: 'السكرتيرة', text: 'يا دكتور، عرض السنة الجديدة لسه شغال؟' },
         { kind: 'dialogue', speaker: 'الدكتور', text: 'أيوه، ٢٠٪. سيبيه معايا' },
         { kind: 'dialogue', speaker: 'السكرتيرة', text: 'تمام يا دكتور. (بتقفل الباب)' },
-        { kind: 'dialogue', speaker: 'المريض', text: '(بيتعدل ويهدى فجأة) اكتبلي ده بسرعة قبل ما أقول «بعدين».' },
+        { kind: 'dialogue', speaker: 'المريض', text: '(بيتعدل ويهدى فجأة) اكتبلي ده بسرعة قبل ما أقول «بعدين».', at: [31.8] },
         { kind: 'dialogue', speaker: 'الدكتور', text: 'أخيرًا… حالة فيها أمل.' },
       ],
     },
     {
       heading: 'المشهد ٥ —',
+      still: '/images/zero-to-one/procrastination-clinic/scene-5.webp',
       lines: [
-        { kind: 'direction', text: 'المريض بياخد الورقة وبيطلع، وعند الباب بيبصله.' },
-        { kind: 'dialogue', speaker: 'المريض', text: 'بقولك يا دكتور… حضرتك بتتمرن؟' },
-        { kind: 'dialogue', speaker: 'الدكتور', text: '(بيسكت شوية) … أنا كنت ناوي.' },
+        { kind: 'direction', text: 'المريض بياخد الورقة وبيطلع، وعند الباب بيبصله.', at: [38.5] },
+        { kind: 'dialogue', speaker: 'المريض', text: 'بقولك يا دكتور… حضرتك بتتمرن؟', at: [41.6] },
+        { kind: 'dialogue', speaker: 'الدكتور', text: '(بيسكت شوية) … أنا كنت ناوي.', at: [44] },
       ],
     },
   ],

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Volume2 } from 'lucide-react';
-import { projects, services, workTotals, type Language } from '@/lib/content';
+import { contentViews, projects, services, workTotals, type Language } from '@/lib/content';
 import { brandPages } from '@/lib/sources';
 import { asset, cvFile, pick, route } from '@/lib/site';
 import { ReelTile } from '../media-viewer';
@@ -14,6 +14,8 @@ const featuredReels = ['video-13', 'video-12', 'video-02'];
 
 export function HomePage({ lang }: { lang: Language }) {
   const t = (en: string, ar: string) => pick(lang, en, ar);
+  const views = Math.floor(contentViews.total / 1000);
+  const counted = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(contentViews.counted));
   return (
     <>
       <section className="hero container" aria-labelledby="hero-title">
@@ -67,7 +69,7 @@ export function HomePage({ lang }: { lang: Language }) {
         </ul>
       </div>
 
-      <section className="container proof" aria-label={t('Clients and portfolio samples', 'العملاء ونماذج الأعمال')}>
+      <section className="container proof" aria-label={t('Clients, content views and portfolio samples', 'العملاء ومشاهدات المحتوى ونماذج الأعمال')}>
         <div>
           <h2 className="eyebrow"><span aria-hidden="true" />{t('Content for', 'صنعت محتوى لـ')}</h2>
           <div className="proof-brands">
@@ -77,6 +79,13 @@ export function HomePage({ lang }: { lang: Language }) {
           </div>
         </div>
         <ul className="proof-counts">
+          <li className="proof-views">
+            <strong>{lang === 'ar' ? <>+{views} <span>ألف</span></> : `${views}K+`}</strong>
+            <div>
+              <b>{t('total verified content views', 'إجمالي مشاهدات المحتوى الموثّقة')}</b>
+              <p>{t(`Public counts on Facebook and Instagram, ${counted}. Posts without one aren’t included.`, `أرقام المشاهدات المعلنة على فيسبوك وإنستجرام، ${counted}. المنشورات اللي مالهاش رقم معلن مش محسوبة.`)}</p>
+            </div>
+          </li>
           <li><strong>{workTotals.reels}</strong> {t('videos to play', 'فيديو للمشاهدة')}</li>
           <li><strong>{workTotals.posts}</strong> {t('posts with artwork', 'منشور بالتصميم')}</li>
           <li><strong>{workTotals.scripts}</strong> {t('scripts to read', 'سكريبت للقراءة')}</li>

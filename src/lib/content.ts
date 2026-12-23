@@ -173,6 +173,11 @@ export const workTotals = {
  captions: total(captionCount),
  documents: total((project) => project.documents?.length ?? 0),
 };
+/**
+ * The public view counts of Shimaa's published pieces, added up on the day named here. Publish the total only.
+ * Posts whose platform shows no count aren't in it, so the site calls it verified and never complete.
+ */
+export const contentViews = { total: 77381, counted: '2026-12-23' };
 /** Earlier single-post project URLs, now designs inside a series. Their pages redirect to the design. */
 export const legacyProjects: Record<string, { slug: string; design: string }> = {
  'spanish-course-keep-going': { slug: 'spanish-social-content', design: 'image-12' },

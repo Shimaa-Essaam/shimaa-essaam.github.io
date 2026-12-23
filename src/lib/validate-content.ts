@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { filmOf, type Script } from './agencies';
-import { legacyProjects, projects, services, videoTitles } from './content';
+import { filmOf, type Film, type Script } from './agencies';
+import { contentViews, legacyProjects, projects, services, videoTitles } from './content';
 import { designImage, designSizes } from './media';
 import { brandPages, matchedSources } from './sources';
 import { cvFile } from './site';
@@ -36,13 +36,29 @@ export function validateContent() {
     if (id) claim('facebook/' + id, owner);
   };
 
-  const checkScript = (script: Script, owner: string) => {
+  const checkScript = (script: Script, film: Film | undefined, owner: string) => {
     const texts = [script.campaign.en, script.campaign.ar, script.concept, ...script.scenes.flatMap((scene) => [
       scene.heading, ...scene.lines.flatMap((line) => (line.kind === 'dialogue' ? [line.speaker, line.text] : [line.text])),
     ])];
     if (!script.scenes.length || script.scenes.some((scene) => !scene.lines.length) || texts.some((text) => !text.trim())) problems.push(`${owner}: incomplete script`);
+    // The page follows the video by these times. They run from scene to scene, and a scene that is in the video has a frame of it.
+    let reached = -1;
+    for (const { heading, still, lines } of script.scenes) {
+      const times = lines.flatMap((line) => line.at ?? []).sort((a, b) => a - b);
+      if (!film) {
+        if (still || times.length) problems.push(`${owner}, ${heading}: \`still\` and \`at\` belong to a script with a film`);
+        continue;
+      }
+      if (Boolean(still) !== times.length > 0) problems.push(`${owner}, ${heading}: a scene in the film needs both a still and times`);
+      if (still) checkSample(still);
+      for (const at of times) {
+        if (!(at > reached) || !(at < film.video.seconds)) problems.push(`${owner}, ${heading}: ${at} is out of order or past the end of the film`);
+        reached = at;
+      }
+    }
   };
 
+  if (!Number.isInteger(contentViews.total) || contentViews.total < 1 || !(Date.parse(contentViews.counted) <= Date.now())) problems.push('contentViews: needs a whole total and the day it was counted');
   if (!fileExists(cvFile)) problems.push(`${cvFile} is missing: run scripts/export-cv.ps1`);
 
   for (const project of projects) {
@@ -79,7 +95,7 @@ export function validateContent() {
           const story = url && (/^\/\d+\/posts\/\d+\/?$/.test(url.pathname) || (url.searchParams.get('id') && url.searchParams.get('story_fbid')));
           if (!facebook.test(post.source) || !(film ? reel : post.kind === 'post' ? story : reel || story)) problems.push(`${owner}: invalid publication URL`);
           else checkSource(post.source, owner);
-          if (post.kind === 'script') checkScript(post.script, owner);
+          if (post.kind === 'script') checkScript(post.script, film, owner);
           // Everything in an entry reaches the browser, so a piece shown as writing may not name an image or video.
           if (!picture && /\/(?:images|videos)\//.test(JSON.stringify(post))) problems.push(`${owner}: this ${post.kind} is shown without an image or video`);
           if (picture) checkSample(picture.preview);

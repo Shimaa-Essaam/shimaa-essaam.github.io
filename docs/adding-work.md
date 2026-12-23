@@ -24,12 +24,16 @@ Every publication in `agencies.ts` has a `kind`. It decides the layout, the fiel
 | `post` | A caption beside the artwork it was published with | `preview`, `alt` | post with artwork |
 | `reel` | A caption beside a video that plays on the site | `preview` (the poster), `alt`, `video: { file, seconds }` | video |
 | `caption` | A caption shown on its own | none | caption |
-| `script` | An original script to read, with its caption | `script`, and an optional `film: { preview, alt, video }` | script, plus a video if it has a `film` |
+| `script` | An original script, one scene at a time, with its caption | `script`, and an optional `film: { preview, alt, video }` | script, plus a video if it has a `film` |
 
 - **Ask the owner which kind to use.** A piece published as a Reel can be shown as a script or a caption. The owner decides which videos appear.
 - **Every piece links to its original publication** through `source`. The build checks the link and rejects a repeated publication ID.
 - **A `caption`, or a `script` without a `film`, names no image or video.** `agencies.ts` is sent to the browser, so anything written there is public even when the page does not show it. The build rejects these entries if they contain one. Keep unused media in `private/`, never in this repository.
-- **A `film` puts the published video beside the caption, after the script.** The slate gets a button that leads to it. Published videos often shorten or change a script, so never edit the script to match.
+- **A `film` puts the published video beside the script.** While it plays, the page opens each scene, highlights the line being heard, and lets the visitor jump to any scene. That needs two more fields:
+  - `at` on every line that is heard or seen: the seconds when it begins, as a list, because a line can be split or repeated (`at: [19.6, 21.8]`). Take the times from the published video and check them by playing every scene. Leave `at` out of a line the video skips.
+  - `still` on every scene that is in the video: one 264 × 176 WebP frame of it in `public/images/<agency>/<id>/`. A scene that is only in the script has no `still` and no `at`. The page marks it as only in the script, and the video passes over it.
+- Published videos often shorten or change a script, so never edit the script to match. The page says that some lines are worded differently.
+- **A script without a `film`** gets a “Play the script” button. It is read at an even pace, worked out from the length of each line (`src/lib/cues.ts`), so it takes no `at` or `still`. If it has two characters, a wide screen seats them across a table.
 - **Check the publication first,** whatever its kind: open its own page and check the ID, page name, caption and date. View counts and list order are only hints. Store a Reel link as `https://www.facebook.com/reel/<id>/`.
 - **Video:** keep the raw download outside the repository. Publish one 720 × 1280 H.264 file per Reel in `public/videos/<agency>/`, and its poster (540 × 960 WebP, the published thumbnail) in `public/images/<agency>/`. From the best source available:
 
@@ -38,14 +42,14 @@ Every publication in `agencies.ts` has a `kind`. It decides the layout, the fiel
     -maxrate 1300k -bufsize 2600k -pix_fmt yuv420p -c:a copy -movflags +faststart public/videos/<agency>/<name>.mp4
   ```
 
-- **Script:** use Shimaa’s original text only, word for word, with its own spelling and punctuation. Never use a transcript or automatic subtitles. Each scene has its original `heading` and `lines`. A line is `dialogue` (with its `speaker`), `direction`, `note` or `voice-over`. Leave directions written inside a line, such as “(بيسكت شوية)”, in the text; the page sets them apart. A heading that starts with «المشهد» is numbered in the scene bar. Anything else, such as «في أول الفيديو:», is shown as the opening.
-- **`campaign` and `concept`** appear on the slate. Take the campaign from the script or the caption.
+- **Script:** use Shimaa’s original text only, word for word, with its own spelling and punctuation. Never use a transcript or automatic subtitles. Each scene has its original `heading` and `lines`. A line is `dialogue` (with its `speaker`), `direction`, `note` or `voice-over`. Leave directions written inside a line, such as “(بيسكت شوية)”, in the text; the page sets them apart. A heading that starts with «المشهد» is numbered in the row of scenes, and the words after its dash name the scene there. Anything else, such as «في أول الفيديو:», is shown as the opening. Headings must differ within a script.
+- **`campaign` and `concept`** appear on the page: the campaign under the script, and the concept under the title when the two differ. Take the campaign from the script or the caption. Leave a figure out of it if the script and the video disagree.
 - **Compare the rendered script with the source** after adding it. Read the text back from the page, not from the data file.
 - **Credit:** the script and caption are Shimaa’s. Do not credit her with filming, acting, design or editing an agency Reel unless she confirms it. Agency Reels must not use `ReelTile` or `videoTitles`, whose label says “Script & edit”.
 - **Do not list agency Reels in `videos`, `videoTitles` or `matchedSources`.** They are counted from the agency’s data.
 - Two accounts of one brand, such as branches, are separate entries with their own `page`. Give both the same `family` and place them next to each other, so the constellation joins them with a second thread. Put the branch in the `short` label, because the logos are the same.
 
-The reader emphasizes the first line up to the original newline. Preserve the source line breaks, including for a long opening that wraps on a phone. Check the publication date under the brand name, the original link below the copy, the full artwork and its enlargement control. A caption of 90 characters or fewer is set larger. For brands with several pieces, test each tile in the row under the toolbar as well as the global pager. The row has been checked with six tiles at 320 px; look at it again from the seventh. For a script, test the scene bar and the character buttons, and check that the bar marks the scene you chose. If it has a `film`, test the button on the slate and the player. The constellation has been checked with seven brands. From the eighth, check the labels at 320 and 390 px, and that the thread to the page (`exit` in `agency-story.tsx`) still leaves through a gap.
+The reader emphasizes the first line up to the original newline. Preserve the source line breaks, including for a long opening that wraps on a phone. Check the publication date under the brand name, the original link below the copy, the full artwork and its enlargement control. A caption of 90 characters or fewer is set larger. For brands with several pieces, test each tile in the row under the toolbar as well as the global pager. The row has been checked with six tiles at 320 px; look at it again from the seventh. For a script, play it from start to end on a phone and on a desktop. Check that the highlighted line is the one being heard, that each scene opens at its time, and that on a phone the video and its scenes stay on the screen. Then try every scene, the character buttons and both tabs. The constellation has been checked with seven brands. From the eighth, check the labels at 320 and 390 px, and that the thread to the page (`exit` in `agency-story.tsx`) still leaves through a gap.
 
 ### Zero to One source notes (December 2026)
 
@@ -57,7 +61,7 @@ The first eight submitted links gave seven posts. Entries 3 and 4 have identical
 
 [The every-other-day Reel](https://www.facebook.com/reel/4593457870927685/) was published by Fit & Lift - طوخ on 17 December 2026 and is stored as `every-other-day`. It was matched by its Reel ID, page ID, full caption, publication time and footage.
 
-The two scripts are the owner’s original texts. *The Investigation* (24 November 2026) belongs to the Black Friday campaign, and عيادة علاج التأجيل (22 December 2026) to the New Year offer. Both were written for Fit & Lift - طوخ. Their captions and the three standalone captions were checked against the publications. The clinic’s video plays beside its caption. It is stored as `procrastination-clinic` and was matched by its Reel ID, publication time, length and footage. The Investigation and the three standalone captions link to Facebook and show no video or thumbnail.
+The two scripts are the owner’s original texts. *The Investigation* (24 November 2026) belongs to the Black Friday campaign, and عيادة علاج التأجيل (22 December 2026) to the New Year offer. Both were written for Fit & Lift - طوخ. Their captions and the three standalone captions were checked against the publications. The clinic’s video plays beside its script. It is stored as `procrastination-clinic` and was matched by its Reel ID, publication time, length and footage. The Investigation and the three standalone captions link to Facebook and show no video or thumbnail.
 
 There are 15 publications across seven selectable brands: 9 posts, 1 Reel, 2 scripts (one with its video) and 3 captions. The project card counts two reels: the Reel and the clinic’s video. كشري هند فرع فاقوس remains a page link only and does not count.
 
@@ -125,6 +129,16 @@ In `src/lib/content.ts`, append to the series' `designs` list:
 
 The homepage counts distinct samples in `projects` using `workTotals`, and keeps what can be played, seen and read apart. A video counts once if it plays on the site. A gallery post counts once per entry (including a multi-slide carousel). An agency publication counts once, under its `kind`: a script’s own caption, a post’s caption and a Reel’s caption add nothing. An audience document counts once per PDF. Repeated featured placements, old redirect URLs, unmatched Facebook links, accounts without posts and the CV do not add to these totals. A portfolio sample can be backed by a local file without a matched public publication URL.
 
+### Total content views
+
+`contentViews` in `src/lib/content.ts` holds one number and the day it was counted. The homepage rounds it down to the thousand.
+
+- Count only Shimaa’s own published pieces that are in this portfolio, including those shown without their video. Use the count each platform shows to everyone, signed out. Leave out other posts on the same pages.
+- Count a publication once. If a piece was uploaded to Facebook and to Instagram separately, add both counts. For a Reel cross-posted from Instagram to Facebook, Instagram can show one number for both, so use that number alone.
+- Never estimate. A post without a public count adds nothing, and the text on the site keeps the word “verified” and says so.
+- Read every count again on the same day, replace the total, and change `counted`. Do not add new views to the old total.
+- **Never write a single piece’s count in this repository or on the site.** Keep the list with its links and method in `private/`.
+
 The build rejects identical sample file contents, duplicate media IDs, repeated source IDs, repeated agency captions and missing PDFs. Verify edited or re-encoded variants visually as different files may still represent the same piece.
 
 ## 6. Check it
@@ -138,7 +152,8 @@ npm run build
 `npm run build` runs `validateContent()` (`src/lib/validate-content.ts`). It fails the build if an image
 file or size is missing, an image id is used twice, a source is not a Facebook URL, a caption is missing
 a language, or a reel source points at media that is not on the site. For agency work it also checks the
-video file and `/reel/<id>/` link of a Reel, that a script is complete, and that a script or caption carries no link, image or video.
+video file and `/reel/<id>/` link of a Reel, that a script is complete, that the times of a filmed script run in order and
+end inside its video, that each filmed scene has its still, and that writing shown without a video names no image or video.
 
 Then open the series page in English and Arabic at phone and desktop widths and check that:
 
