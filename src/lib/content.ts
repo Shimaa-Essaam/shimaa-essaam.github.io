@@ -1,4 +1,4 @@
-import { zeroToOne, type Agency, type Publication } from './agencies';
+import { filmOf, zeroToOne, type Agency, type Publication } from './agencies';
 
 export type Language = 'en' | 'ar';
 export type Bilingual = { en: string; ar: string };
@@ -157,9 +157,10 @@ const ofKind = (project: Project, kind: Publication['kind']) =>
  project.agency?.brands.flatMap((brand) => brand.posts).filter((post) => post.kind === kind).length ?? 0;
 /** Portfolio samples only. Unmatched links, other accounts and extra slides never add to these totals. */
 export const postCount = (project: Project) => designCount(project) + ofKind(project, 'post');
-/** Videos that play on the site: a project's own reels plus agency Reels. */
-export const reelCount = (project: Project) => (project.videos?.length ?? 0) + ofKind(project, 'reel');
-/** Scripts and captions shown as writing, without a video or artwork. A script's own caption is part of the script. */
+/** Videos that play on the site: a project's own reels, agency Reels, and the video beside a script. */
+export const reelCount = (project: Project) =>
+ (project.videos?.length ?? 0) + (project.agency?.brands.flatMap((brand) => brand.posts).filter(filmOf).length ?? 0);
+/** Original scripts, and captions shown on their own. A script's own caption is part of the script. */
 export const scriptCount = (project: Project) => ofKind(project, 'script');
 export const captionCount = (project: Project) => ofKind(project, 'caption');
 /** An agency project keeps its main category and is also found under videos and scripts once it has either. */

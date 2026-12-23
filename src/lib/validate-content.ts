@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Script } from './agencies';
+import { filmOf, type Script } from './agencies';
 import { legacyProjects, projects, services, videoTitles } from './content';
 import { designImage, designSizes } from './media';
 import { brandPages, matchedSources } from './sources';
@@ -65,31 +65,27 @@ export function validateContent() {
         if (!brand.posts.length) problems.push(`${brand.name}: use otherAccounts for accounts without posts`);
         for (const post of brand.posts) {
           const owner = `${brand.name} #${post.id}`;
-          const texts = [post.title, post.note, ...('alt' in post ? [post.alt] : [])];
+          const film = filmOf(post);
+          const picture = post.kind === 'post' ? post : film;
+          const texts = [post.title, post.note, ...(picture ? [picture.alt] : [])];
           if (texts.some((text) => !text.en.trim() || !text.ar.trim()) || !post.caption.trim() || !Number.isFinite(Date.parse(post.date))) {
             problems.push(`${owner}: incomplete publication`);
           }
           claim(`${project.slug}#${post.id}`, owner);
           // The same caption twice is the same publication, whatever its kind.
           claim('caption/' + post.caption.normalize('NFKC').replace(/\s+/g, ' ').trim(), owner);
-          if (post.kind === 'script' || post.kind === 'caption') {
-            // These are read on their own. Everything in the entry reaches the browser, so nothing may point to other media.
-            const { script, ...entry } = post.kind === 'script' ? post : { ...post, script: undefined };
-            if (script) checkScript(script, owner);
-            if (['source', 'preview', 'video', 'alt'].some((key) => key in entry) || /https?:|\/(?:images|videos)\//.test(JSON.stringify(post))) {
-              problems.push(`${owner}: a ${post.kind} cannot carry a link, image or video`);
-            }
-            continue;
-          }
           const url = URL.canParse(post.source) ? new URL(post.source) : undefined;
-          const permalink = url && (post.kind === 'reel' ? /^\/reel\/\d+\/$/ : /^\/\d+\/posts\/\d+\/?$/).test(url.pathname);
-          const story = post.kind === 'post' && url?.searchParams.get('id') && url.searchParams.get('story_fbid');
-          if (!facebook.test(post.source) || !(permalink || story)) problems.push(`${owner}: invalid publication URL`);
+          const reel = url && /^\/reel\/\d+\/$/.test(url.pathname);
+          const story = url && (/^\/\d+\/posts\/\d+\/?$/.test(url.pathname) || (url.searchParams.get('id') && url.searchParams.get('story_fbid')));
+          if (!facebook.test(post.source) || !(film ? reel : post.kind === 'post' ? story : reel || story)) problems.push(`${owner}: invalid publication URL`);
           else checkSource(post.source, owner);
-          checkSample(post.preview);
-          if (post.kind === 'reel') {
-            checkSample(post.video.file);
-            if (!(post.video.seconds > 0)) problems.push(`${owner}: ${post.video.file} needs its length in seconds`);
+          if (post.kind === 'script') checkScript(post.script, owner);
+          // Everything in an entry reaches the browser, so a piece shown as writing may not name an image or video.
+          if (!picture && /\/(?:images|videos)\//.test(JSON.stringify(post))) problems.push(`${owner}: this ${post.kind} is shown without an image or video`);
+          if (picture) checkSample(picture.preview);
+          if (film) {
+            checkSample(film.video.file);
+            if (!(film.video.seconds > 0)) problems.push(`${owner}: ${film.video.file} needs its length in seconds`);
           }
         }
       }

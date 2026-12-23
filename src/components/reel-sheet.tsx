@@ -2,17 +2,17 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Clapperboard, Maximize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
-import type { Reel } from '@/lib/agencies';
+import type { Film, Publication } from '@/lib/agencies';
 import type { Language } from '@/lib/content';
 import { asset, pick } from '@/lib/site';
 import styles from './reel-sheet.module.css';
 
 type Status = 'idle' | 'loading' | 'playing' | 'paused' | 'failed';
 
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-/** A published Reel beside the caption Shimaa wrote for it. The words come first; the video plays only when asked. */
-export function ReelSheet({ post, lang, copy }: { post: Reel; lang: Language; copy: ReactNode }) {
+/** A published video beside the caption Shimaa wrote for it. The words come first; the video plays only when asked. */
+export function ReelSheet({ post, lang, copy }: { post: Film & Pick<Publication, 'title' | 'source'>; lang: Language; copy: ReactNode }) {
   const t = (en: string, ar: string) => pick(lang, en, ar);
   const player = useRef<HTMLVideoElement>(null);
   // A position chosen before the file has loaded; nothing is downloaded until the visitor presses play.

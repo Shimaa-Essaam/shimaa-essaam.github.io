@@ -19,15 +19,17 @@ Add a short bilingual `title` and `note` for each publication. These are portfol
 
 Every publication in `agencies.ts` has a `kind`. It decides the layout, the fields and what the totals count. Give each piece a short `id`, which is also its link: `/work/zero-to-one/#procrastination-clinic`. Keep an `id` once it has been published.
 
-| `kind` | Use it for | Fields besides `id`, `date`, `language`, `title`, `note` and `caption` | Counted as |
+| `kind` | Use it for | Fields besides `id`, `date`, `language`, `source`, `title`, `note` and `caption` | Counted as |
 |---|---|---|---|
-| `post` | A caption beside the artwork it was published with | `source`, `preview`, `alt` | post with artwork |
-| `reel` | A caption beside a video that plays on the site | `source`, `preview` (the poster), `alt`, `video: { file, seconds }` | video |
+| `post` | A caption beside the artwork it was published with | `preview`, `alt` | post with artwork |
+| `reel` | A caption beside a video that plays on the site | `preview` (the poster), `alt`, `video: { file, seconds }` | video |
 | `caption` | A caption shown on its own | none | caption |
-| `script` | An original script to read, with its caption | `script` | script |
+| `script` | An original script to read, with its caption | `script`, and an optional `film: { preview, alt, video }` | script, plus a video if it has a `film` |
 
 - **Ask the owner which kind to use.** A piece published as a Reel can be shown as a script or a caption. The owner decides which videos appear.
-- **`caption` and `script` carry no link, image or video.** `agencies.ts` is sent to the browser, so anything written there is public even when the page does not show it. The build rejects these entries if they contain one. Keep their source links and media in `private/`, never in this repository.
+- **Every piece links to its original publication** through `source`. The build checks the link and rejects a repeated publication ID.
+- **A `caption`, or a `script` without a `film`, names no image or video.** `agencies.ts` is sent to the browser, so anything written there is public even when the page does not show it. The build rejects these entries if they contain one. Keep unused media in `private/`, never in this repository.
+- **A `film` puts the published video beside the caption, after the script.** The slate gets a button that leads to it. Published videos often shorten or change a script, so never edit the script to match.
 - **Check the publication first,** whatever its kind: open its own page and check the ID, page name, caption and date. View counts and list order are only hints. Store a Reel link as `https://www.facebook.com/reel/<id>/`.
 - **Video:** keep the raw download outside the repository. Publish one 720 × 1280 H.264 file per Reel in `public/videos/<agency>/`, and its poster (540 × 960 WebP, the published thumbnail) in `public/images/<agency>/`. From the best source available:
 
@@ -43,7 +45,7 @@ Every publication in `agencies.ts` has a `kind`. It decides the layout, the fiel
 - **Do not list agency Reels in `videos`, `videoTitles` or `matchedSources`.** They are counted from the agency’s data.
 - Two accounts of one brand, such as branches, are separate entries with their own `page`. Give both the same `family` and place them next to each other, so the constellation joins them with a second thread. Put the branch in the `short` label, because the logos are the same.
 
-The reader emphasizes the first line up to the original newline. Preserve the source line breaks, including for a long opening that wraps on a phone. Check the publication date under the brand name, the original link below the copy, the full artwork and its enlargement control. A caption of 90 characters or fewer is set larger. For brands with several pieces, test each tile in the row under the toolbar as well as the global pager. The row has been checked with six tiles at 320 px; look at it again from the seventh. For a script, test the scene bar and the character buttons, and check that the bar marks the scene you chose. The constellation has been checked with seven brands. From the eighth, check the labels at 320 and 390 px, and that the thread to the page (`exit` in `agency-story.tsx`) still leaves through a gap.
+The reader emphasizes the first line up to the original newline. Preserve the source line breaks, including for a long opening that wraps on a phone. Check the publication date under the brand name, the original link below the copy, the full artwork and its enlargement control. A caption of 90 characters or fewer is set larger. For brands with several pieces, test each tile in the row under the toolbar as well as the global pager. The row has been checked with six tiles at 320 px; look at it again from the seventh. For a script, test the scene bar and the character buttons, and check that the bar marks the scene you chose. If it has a `film`, test the button on the slate and the player. The constellation has been checked with seven brands. From the eighth, check the labels at 320 and 390 px, and that the thread to the page (`exit` in `agency-story.tsx`) still leaves through a gap.
 
 ### Zero to One source notes (December 2026)
 
@@ -55,9 +57,9 @@ The first eight submitted links gave seven posts. Entries 3 and 4 have identical
 
 [The every-other-day Reel](https://www.facebook.com/reel/4593457870927685/) was published by Fit & Lift - طوخ on 17 December 2026 and is stored as `every-other-day`. It was matched by its Reel ID, page ID, full caption, publication time and footage.
 
-The two scripts are the owner’s original texts. *The Investigation* (24 November 2026) belongs to the Black Friday campaign, and عيادة علاج التأجيل (22 December 2026) to the New Year offer. Both were written for Fit & Lift - طوخ. Their captions and the three standalone captions were checked against the publications.
+The two scripts are the owner’s original texts. *The Investigation* (24 November 2026) belongs to the Black Friday campaign, and عيادة علاج التأجيل (22 December 2026) to the New Year offer. Both were written for Fit & Lift - طوخ. Their captions and the three standalone captions were checked against the publications. The clinic’s video plays beside its caption. It is stored as `procrastination-clinic` and was matched by its Reel ID, publication time, length and footage. The Investigation and the three standalone captions link to Facebook and show no video or thumbnail.
 
-There are 15 publications across seven selectable brands: 9 posts, 1 Reel, 2 scripts and 3 captions. كشري هند فرع فاقوس remains a page link only and does not count.
+There are 15 publications across seven selectable brands: 9 posts, 1 Reel, 2 scripts (one with its video) and 3 captions. The project card counts two reels: the Reel and the clinic’s video. كشري هند فرع فاقوس remains a page link only and does not count.
 
 ## 1. Look at the new files
 

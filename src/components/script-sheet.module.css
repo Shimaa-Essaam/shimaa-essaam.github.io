@@ -21,6 +21,9 @@
 .slate .original { justify-self: start; font-size: clamp(1.25rem, 3.4cqi, 1.75rem); font-weight: 500; line-height: 1.6; }
 .premise { max-width: 46ch; color: color-mix(in srgb, var(--paper) 80%, var(--screen)); line-height: 1.7; text-wrap: pretty; }
 .premise:lang(ar) { line-height: 1.9; }
+.watch { justify-self: start; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 6px; padding: 6px 18px; border: 1px solid color-mix(in srgb, var(--paper) 44%, var(--screen)); border-radius: 24px; font-size: var(--fs-small); font-weight: 600; transition: color .25s, background .25s; }
+.watch:hover { color: var(--screen); background: var(--paper); }
+.watch span { opacity: .8; font-weight: 400; font-variant-numeric: tabular-nums; }
 .slate dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 12px 20px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--paper) 26%, var(--screen)); font-size: var(--fs-small); line-height: 1.5; }
 .slate dt { color: color-mix(in srgb, var(--paper) 72%, var(--screen)); font-size: .8125rem; }
 .slate dd { font-weight: 600; }
@@ -45,6 +48,7 @@
    The margin is a thread; ink runs down it as the scene is read. */
 .scenes { display: grid; }
 .scenes li, .caption { scroll-margin-top: calc(var(--bar) + 2px); }
+.caption figure { scroll-margin-top: calc(var(--bar) + 14px); }
 .scenes li { position: relative; padding-inline-start: clamp(24px, 5cqi, 40px); padding-bottom: clamp(32px, 6cqi, 48px); }
 .scenes li::before, .scenes li::after { content: ''; position: absolute; inset-inline-start: 5px; top: 22px; bottom: -22px; width: 2px; background: var(--thread); }
 .scenes li:last-child::before, .scenes li:last-child::after { bottom: 0; }

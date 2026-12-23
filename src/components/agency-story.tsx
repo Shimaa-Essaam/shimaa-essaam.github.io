@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSPro
 import { flushSync } from 'react-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Clapperboard, Image as Picture, Maximize2, PenLine, Play, ScrollText } from 'lucide-react';
 import { Readex_Pro } from 'next/font/google';
-import type { Agency, Post, Publication } from '@/lib/agencies';
+import { filmOf, type Agency, type Post, type Publication } from '@/lib/agencies';
 import type { Project, Language } from '@/lib/content';
 import { asset, pick, route } from '@/lib/site';
 import { brandPages } from '@/lib/sources';
@@ -25,6 +25,8 @@ const kinds = {
   caption: { en: 'Caption', ar: 'كابشن', Icon: PenLine },
   script: { en: 'Script', ar: 'سكريبت', Icon: ScrollText },
 };
+const kindOf = (post: Publication) =>
+  post.kind === 'script' && post.film ? { en: 'Script and video', ar: 'سكريبت وفيديو', Icon: ScrollText } : kinds[post.kind];
 /** A short caption is set large, so the words fill the space a long one would. */
 const isShort = (post: Publication) => post.caption.length <= 90;
 
@@ -147,7 +149,8 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
   const post = all[index];
   const [opening, ...body] = post.caption.split('\n');
   const brand = brands.find(item => item.posts.includes(post))!;
-  const kind = kinds[post.kind];
+  const kind = kindOf(post);
+  const film = filmOf(post);
   const date = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
   const step = (delta: number) => {
     setTurn(delta);
@@ -192,7 +195,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
       </blockquote>
     </>
   );
-  const original = 'source' in post && <a className={styles.original} href={post.source} {...external}>{t('Original on Facebook', 'المنشور على فيسبوك')} {open}</a>;
+  const original = <a className={styles.original} href={post.source} {...external}>{t('Original on Facebook', 'المنشور على فيسبوك')} {open}</a>;
 
   return (
     <article ref={story} className={`container ${styles.story}`}>
@@ -252,21 +255,24 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
           {brand.posts.length > 1 && (
             <div className={styles.sequence} role="group" aria-label={t('Work for this brand', 'شغل البراند')}>
               {brand.posts.map((item, i) => {
-                const { Icon, [lang]: label } = kinds[item.kind];
+                const { Icon, [lang]: label } = kindOf(item);
+                const video = filmOf(item);
+                const picture = item.kind === 'post' ? item : video;
                 return (
                   <button key={item.id} aria-pressed={item === post} onClick={() => select(all.indexOf(item))}>
-                    {'preview' in item ? <img src={asset(item.preview)} alt="" width="32" height="40" /> : <span className={styles.leaf}><Icon size={17} aria-hidden="true" /></span>}
-                    {item.kind === 'reel' && <Play size={10} fill="currentColor" aria-hidden="true" />}
+                    {picture ? <img src={asset(picture.preview)} alt="" width="32" height="40" /> : <span className={styles.leaf}><Icon size={17} aria-hidden="true" /></span>}
+                    {video && <Play size={10} fill="currentColor" aria-hidden="true" />}
                     <span className="sr-only">{label} {i + 1}: {item.title[lang]}</span>
                   </button>
                 );
               })}
             </div>
           )}
-          <div key={post.id} className={styles.sheet} data-kind={post.kind} style={{ '--turn': turn } as CSSProperties}>
-            {post.kind === 'script' && <ScriptSheet post={post} lang={lang} title={title} caption={caption} arabic={arabic.className} />}
+          <div key={post.id} className={styles.sheet} data-kind={post.kind} data-film={film ? '' : undefined} style={{ '--turn': turn } as CSSProperties}>
+            {post.kind === 'script' && <ScriptSheet post={post} lang={lang} title={title} arabic={arabic.className}
+              closing={film ? <ReelSheet post={{ ...film, title: post.title, source: post.source }} lang={lang} copy={<div className={styles.copy}>{caption}{original}</div>} /> : <>{caption}{original}</>} />}
             {post.kind === 'reel' && <ReelSheet post={post} lang={lang} copy={<div className={styles.copy}>{intro}{caption}{original}</div>} />}
-            {post.kind === 'caption' && <div className={styles.copy}>{intro}{caption}</div>}
+            {post.kind === 'caption' && <div className={styles.copy}>{intro}{caption}{original}</div>}
             {post.kind === 'post' && (
               <>
                 <div className={styles.copy}>{intro}{caption}{original}</div>

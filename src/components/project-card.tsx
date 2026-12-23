@@ -16,7 +16,7 @@ function deliverables(project: Project, lang: Language) {
   const few = (n: number, plural: string, singular: string) => (n >= 3 && n <= 10 ? plural : singular);
   const counts = [
     posts && pick(lang, `${posts} ${posts === 1 ? 'post' : 'posts'}`, `${posts} ${few(posts, 'منشورات', 'منشور')}`),
-    reels && pick(lang, `${reels} ${reels === 1 ? 'reel' : 'reels'}`, `${reels} ${few(reels, 'فيديوهات', 'فيديو')}`),
+    reels && pick(lang, `${reels} ${reels === 1 ? 'reel' : 'reels'}`, reels === 2 ? 'فيديوهين' : `${reels} ${few(reels, 'فيديوهات', 'فيديو')}`),
     scripts && pick(lang, `${scripts} ${scripts === 1 ? 'script' : 'scripts'}`, scripts === 2 ? 'سكريبتين' : `${scripts} ${few(scripts, 'سكريبتات', 'سكريبت')}`),
     captions && pick(lang, `${captions} ${captions === 1 ? 'caption' : 'captions'}`, `${captions} كابشن`),
   ].filter(Boolean);

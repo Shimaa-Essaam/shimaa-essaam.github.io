@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Clapperboard, PenLine } from 'lucide-react';
+import { Clapperboard, PenLine, Play } from 'lucide-react';
 import type { ScriptLine, ScriptProject } from '@/lib/agencies';
 import type { Language } from '@/lib/content';
 import { pick } from '@/lib/site';
 import { KeepNames } from './motion';
+import { clock } from './reel-sheet';
 import styles from './script-sheet.module.css';
 
 /** Directions inside a line, such as "(بيسكت شوية)", are set quieter than the words to be spoken. The text is unchanged. */
@@ -23,10 +24,11 @@ function Line({ line, part }: { line: ScriptLine; part: string | null }) {
 /**
  * A script to read on its own. It opens on a slate, then runs as a screenplay page. The scene bar and the margin fill
  * with ink as the visitor reads, and choosing a character marks their lines the way an actor marks a part.
+ * `closing` ends the page: the caption, with the published video beside it when the script has one.
  */
-export function ScriptSheet({ post, lang, title, caption, arabic }: { post: ScriptProject; lang: Language; title: ReactNode; caption: ReactNode; arabic: string }) {
+export function ScriptSheet({ post, lang, title, closing, arabic }: { post: ScriptProject; lang: Language; title: ReactNode; closing: ReactNode; arabic: string }) {
   const t = (en: string, ar: string) => pick(lang, en, ar);
-  const { script } = post;
+  const { script, film } = post;
   const pages = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(-1);
   const [part, setPart] = useState<string | null>(null);
@@ -68,14 +70,21 @@ export function ScriptSheet({ post, lang, title, caption, arabic }: { post: Scri
     };
   }, []);
 
+  const ending = film ? t('My caption and the video', 'الكابشن والفيديو') : t('My caption', 'الكابشن بتاعي');
   const sections = [
     ...script.scenes.map((scene) => {
       const n = numbered.indexOf(scene);
       return { name: scene.heading, mark: n < 0 ? <Clapperboard size={16} aria-hidden="true" /> : number.format(n + 1) };
     }),
-    { name: t('My caption', 'الكابشن بتاعي'), mark: <PenLine size={16} aria-hidden="true" /> },
+    { name: ending, mark: film ? <Play size={15} fill="currentColor" aria-hidden="true" /> : <PenLine size={16} aria-hidden="true" /> },
   ];
   const go = (index: number) => pages.current?.querySelectorAll('[data-section]')[index].scrollIntoView({ block: 'start' });
+  /** Goes to the video and leaves the play button in focus, so one more press starts it. */
+  function watch() {
+    const figure = pages.current?.querySelector('figure');
+    figure?.scrollIntoView({ block: 'start' });
+    figure?.querySelector('button')?.focus({ preventScroll: true });
+  }
 
   return (
     <div className={styles.script}>
@@ -85,6 +94,11 @@ export function ScriptSheet({ post, lang, title, caption, arabic }: { post: Scri
           {title}
           {original && <p className={`${styles.original} ${arabic}`} lang="ar" dir="rtl">{script.concept}</p>}
           <p className={styles.premise}>{post.note[lang]}</p>
+          {film && (
+            <button type="button" className={styles.watch} onClick={watch}>
+              <Play size={14} fill="currentColor" aria-hidden="true" />{t('Watch the published video', 'اتفرج على الفيديو')} <span dir="ltr">{clock(film.video.seconds)}</span>
+            </button>
+          )}
         </div>
         <dl>
           <div><dt>{t('Written by', 'كتابة')}</dt><dd>{t('Shimaa Essam', 'شيماء عصام')}</dd></div>
@@ -117,8 +131,8 @@ export function ScriptSheet({ post, lang, title, caption, arabic }: { post: Scri
           ))}
         </ol>
 
-        <section className={styles.caption} data-section aria-label={t('My caption', 'الكابشن بتاعي')} style={{ '--read': 0 } as CSSProperties}>
-          {caption}
+        <section className={styles.caption} data-section aria-label={ending} style={{ '--read': 0 } as CSSProperties}>
+          {closing}
         </section>
       </div>
     </div>

@@ -437,7 +437,6 @@ button { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-h
 
 .contact-band { padding-block: 68px; background: var(--accent); color: var(--bg); }
 .contact-band-inner { display: flex; align-items: center; justify-content: space-between; gap: 36px; }
-.contact-band .eyebrow { opacity: 0.85; }
 .contact-band h2 { max-width: 780px; margin-top: 14px; font-size: clamp(2.3rem, 4.3vw, 4.1rem); }
 .contact-band em { color: inherit; opacity: 0.75; }
 .band-link { display: flex; align-items: center; gap: 18px; flex-shrink: 0; font-weight: 600; }

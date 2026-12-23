@@ -8,22 +8,26 @@ export type ScriptScene = { heading: string; lines: ScriptLine[] };
 /** An original script, word for word. Never a transcript of a video, and never the caption. */
 export type Script = { campaign: Bilingual; concept: string; language: Language; scenes: ScriptScene[] };
 
-/** `id` is the page fragment that opens the piece: /work/zero-to-one/#the-investigation */
-type Entry = { id: string; date: string; language: Language; title: Bilingual; note: Bilingual; caption: string };
-type Published = { source: string; preview: string; alt: Bilingual };
+/** `id` is the page fragment that opens the piece: /work/zero-to-one/#the-investigation. `source` is the original publication. */
+type Entry = { id: string; date: string; language: Language; source: string; title: Bilingual; note: Bilingual; caption: string };
+type Artwork = { preview: string; alt: Bilingual };
+/** A video that plays on the site. `preview` is its poster. */
+export type Film = Artwork & { video: { file: string; seconds: number } };
 /**
  * One piece of writing, shown according to its kind:
  * - `post`: a caption beside the artwork it was published with.
- * - `reel`: a caption beside a playable video. `preview` is the poster.
+ * - `reel`: a caption beside a playable video.
  * - `caption`: the caption on its own.
- * - `script`: an original script to read, with its caption.
- * This file is sent to the browser. A `caption` or `script` carries no link, image or video, so keep those out.
+ * - `script`: an original script to read, with its caption. `film` adds the published video beside that caption.
+ * This file is sent to the browser. A `caption`, or a `script` without a `film`, carries no image or video, so keep those out.
  */
-export type Post = Entry & Published & { kind: 'post' };
-export type Reel = Entry & Published & { kind: 'reel'; video: { file: string; seconds: number } };
+export type Post = Entry & Artwork & { kind: 'post' };
+export type Reel = Entry & Film & { kind: 'reel' };
 export type CaptionSample = Entry & { kind: 'caption' };
-export type ScriptProject = Entry & { kind: 'script'; script: Script };
+export type ScriptProject = Entry & { kind: 'script'; script: Script; film?: Film };
 export type Publication = Post | Reel | CaptionSample | ScriptProject;
+/** The video that plays with a piece, if there is one. */
+export const filmOf = (post: Publication): Film | undefined => (post.kind === 'reel' ? post : post.kind === 'script' ? post.film : undefined);
 type Account = { name: string; page: string; logo?: string };
 export type Agency = {
   /** `family` links neighbouring accounts of one brand, such as two branches, on the constellation. */
@@ -243,6 +247,7 @@ export const zeroToOne: Agency = {
       posts: [
         {
           id: 'the-investigation', kind: 'script', date: '2026-11-24', language: 'ar',
+          source: 'https://www.facebook.com/reel/1662789924694385/',
           title: { en: 'The Investigation', ar: 'التحقيق' },
           note: { en: 'Keeping a discount to yourself becomes a crime. The sentence: everyone finds out.', ar: 'اللي خبّى الخصم عن صحابه بقى متهم، والحكم إن الكل يعرف.' },
           caption: "بلاش طمع و خلي الكل يستفاد معاك بعرض ال Black Friday من Fit and Lift ✅🔥",
@@ -259,6 +264,7 @@ export const zeroToOne: Agency = {
         },
         {
           id: 'training-mistakes', kind: 'caption', date: '2026-12-14', language: 'ar',
+          source: 'https://www.facebook.com/reel/1149817074510438/',
           title: { en: 'Small mistakes, big difference', ar: 'غلطات صغيرة بتفرق' },
           note: { en: 'The caption promises a better session without naming the mistakes. Curiosity does the rest.', ar: 'الكابشن بيوعد بتمرينة أحسن ومابيقولش الغلطات إيه، والفضول بيكمّل الباقي.' },
           caption: "غلطات لو خدت بالك منها هتنقل تمرينتك في حتة تانيه خالص 🔥✅",
@@ -275,16 +281,23 @@ export const zeroToOne: Agency = {
         },
         {
           id: 'busy-machines', kind: 'caption', date: '2026-12-20', language: 'ar',
+          source: 'https://www.facebook.com/reel/1894170534911914/',
           title: { en: 'Busy machines? Not here', ar: 'الأجهزة زحمة؟ مش هنا' },
           note: { en: 'The first line is a complaint every gym-goer knows. The second turns it around.', ar: 'أول سطر شكوى كل اللي بيتمرن عارفها، والسطر التاني بيقلبها.' },
           caption: "الأجهزه زحمه \nبس مش عندنا 😅✅",
         },
         {
           id: 'procrastination-clinic', kind: 'script', date: '2026-12-22', language: 'ar',
+          source: 'https://www.facebook.com/reel/2123694754936431/',
           title: { en: 'The Procrastination Clinic', ar: 'عيادة علاج التأجيل' },
           note: { en: 'Putting the gym off until Saturday gets a diagnosis, and the prescription is a place.', ar: 'تأجيل الجيم للسبت الجاي بقى مرض له تشخيص، والروشتة فيها مكان مش دوا.' },
           caption: "عروض رأس السنة وصلت من فيت اند ليفت الكشف مجانا والروشته عليها خصم💚\nهتشترك ولا هتأجل ؟ 🙄🤔",
           script: procrastinationClinic,
+          film: {
+            preview: '/images/zero-to-one/procrastination-clinic.webp',
+            video: { file: '/videos/zero-to-one/procrastination-clinic.mp4', seconds: 47.2 },
+            alt: { en: 'The patient reads a sheet of paper while the doctor smiles behind his desk', ar: 'المريض بيقرا ورقة في إيده، والدكتور ورا المكتب بيضحك' },
+          },
         },
       ],
     },
@@ -292,6 +305,7 @@ export const zeroToOne: Agency = {
       posts: [
         {
           id: 'el-naddaha', kind: 'caption', date: '2026-12-22', language: 'ar',
+          source: 'https://www.facebook.com/reel/2151631385715292/',
           title: { en: 'El-Naddaha knows your name', ar: 'النداهة عارفة اسمك' },
           note: { en: 'The voice from Egyptian folk tales that calls people by name now has a New Year offer to announce.', ar: 'النداهة اللي في الحكايات بتنادي الناس بأساميهم، والمرة دي بتنادي على عروض رأس السنة.' },
           caption: "واضح إن النداهة المرة دي مش بتنادي من فراغ! 😂👻\nلو سمعت اسمك بيتقال وإنت معدّي من قدام Fit & Lift، متخافش.. دي فرصتك تلحق عروض رأس السنه قبل ما النداهة تختفي تاني! 👀\nمستني إيه؟ تعالى اشترك قبل ما تنادي عليك بالاسم",

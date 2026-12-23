@@ -10,8 +10,8 @@ are easy to forget.
 
 For agency work (Zero to One) follow **Agency work and published captions** and **Choose how a piece is shown** in that guide. Keep original writing and published previews separate from the design gallery. In short:
 
-- Pick the `kind` first: `post` (caption with artwork), `reel` (caption with a playable video), `caption` (the caption alone) or `script` (the original script with its caption). If the user has not said whether a video should be shown, ask.
-- A `caption` or `script` never carries a source link, poster or video. The data file is public, so put those in `private/` and tell the user where.
+- Pick the `kind` first: `post` (caption with artwork), `reel` (caption with a playable video), `caption` (the caption alone) or `script` (the original script with its caption, and its video in `film` if the owner wants it shown). If the user has not said whether a video should be shown, ask.
+- Every piece has a `source` link to its original publication. A `caption`, or a `script` without a `film`, names no image or video. The data file is public, so keep unused media in `private/` and tell the user where.
 - The video, the script and the caption are different things. Never fill one from another, and never publish a transcript or automatic subtitles as a script.
 - Match a Reel by its ID, page, caption, date and footage. View counts and list order are only hints.
 - Copy scripts word for word, spelling included, keep them in their original language, and compare the rendered text with the source.
