@@ -77,8 +77,10 @@ export function HomePage({ lang }: { lang: Language }) {
           </div>
         </div>
         <ul className="proof-counts">
-          <li><strong>{workTotals.reels}</strong> {t('short-form videos', 'فيديو قصير')}</li>
-          <li><strong>{workTotals.posts}</strong> {t('social post samples', 'نموذج لمنشورات السوشيال')}</li>
+          <li><strong>{workTotals.reels}</strong> {t('videos to play', 'فيديو للمشاهدة')}</li>
+          <li><strong>{workTotals.posts}</strong> {t('posts with artwork', 'منشور بالتصميم')}</li>
+          <li><strong>{workTotals.scripts}</strong> {t('scripts to read', 'سكريبت للقراءة')}</li>
+          <li><strong>{workTotals.captions}</strong> {t('captions on their own', 'كابشن مستقل')}</li>
           <li><strong>{workTotals.documents}</strong> {t('audience planning files', 'ملفات لدراسة الجمهور')}</li>
         </ul>
       </section>

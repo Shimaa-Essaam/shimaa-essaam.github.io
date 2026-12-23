@@ -1,29 +1,29 @@
 import type { Bilingual, Language } from './content';
 
-/** One line of a screenplay page: spoken by a character, a direction for the camera or actors, or read over the picture. */
+/** One line of a screenplay page: spoken, a direction, the writer's note to the actors, or read over the picture. */
 export type ScriptLine =
   | { kind: 'dialogue'; speaker: string; text: string }
-  | { kind: 'direction'; text: string }
-  | { kind: 'voice-over'; text: string };
-/** `at` is the second where the scene starts in the published video. Leave it out unless it was checked against the footage. */
-export type ScriptScene = { heading: string; at?: number; lines: ScriptLine[] };
-/** An original script, word for word. Never a transcript of the video, and never the caption. */
-export type Script = { campaign: string; concept: string; language: Language; scenes: ScriptScene[] };
+  | { kind: 'direction' | 'note' | 'voice-over'; text: string };
+export type ScriptScene = { heading: string; lines: ScriptLine[] };
+/** An original script, word for word. Never a transcript of a video, and never the caption. */
+export type Script = { campaign: Bilingual; concept: string; language: Language; scenes: ScriptScene[] };
 
+/** `id` is the page fragment that opens the piece: /work/zero-to-one/#the-investigation */
+type Entry = { id: string; date: string; language: Language; title: Bilingual; note: Bilingual; caption: string };
+type Published = { source: string; preview: string; alt: Bilingual };
 /**
- * One published piece. A static post has only its artwork in `preview`. A Reel adds `video`, and `preview` is its
- * poster. `script` is added only when the original script is available. The caption is always the published text.
+ * One piece of writing, shown according to its kind:
+ * - `post`: a caption beside the artwork it was published with.
+ * - `reel`: a caption beside a playable video. `preview` is the poster.
+ * - `caption`: the caption on its own.
+ * - `script`: an original script to read, with its caption.
+ * This file is sent to the browser. A `caption` or `script` carries no link, image or video, so keep those out.
  */
-export type Publication = {
-  date: string;
-  source: string;
-  title: Bilingual;
-  note: Bilingual;
-  caption: string;
-  language: Language;
-  preview: string;
-  alt: Bilingual;
-} & ({ video: { file: string; seconds: number }; script?: Script } | { video?: never; script?: never });
+export type Post = Entry & Published & { kind: 'post' };
+export type Reel = Entry & Published & { kind: 'reel'; video: { file: string; seconds: number } };
+export type CaptionSample = Entry & { kind: 'caption' };
+export type ScriptProject = Entry & { kind: 'script'; script: Script };
+export type Publication = Post | Reel | CaptionSample | ScriptProject;
 type Account = { name: string; page: string; logo?: string };
 export type Agency = {
   /** `family` links neighbouring accounts of one brand, such as two branches, on the constellation. */
@@ -31,14 +31,14 @@ export type Agency = {
   otherAccounts: Account[];
 };
 
-/** Fit & Lift Toukh, Black Friday 2026. The scene times were checked against the published Reel. */
+/** Fit & Lift Toukh, Black Friday 2026. */
 const theInvestigation: Script = {
-  campaign: 'Black Friday – 20% Discount',
+  campaign: { en: 'Black Friday – 20% Discount', ar: 'Black Friday – 20% Discount' },
   concept: 'The Investigation',
   language: 'ar',
   scenes: [
     {
-      heading: 'المشهد الأول – بداية التحقيق', at: 5.5,
+      heading: 'المشهد الأول – بداية التحقيق',
       lines: [
         { kind: 'dialogue', speaker: 'المحقق', text: 'إنت متهم إنك عرفت بالعرض وسكت!' },
         { kind: 'dialogue', speaker: 'المتهم', text: 'عرض إيه يا باشا؟ أنا مش فاهم حاجة!' },
@@ -46,7 +46,7 @@ const theInvestigation: Script = {
       ],
     },
     {
-      heading: 'المشهد الثاني – كشف الأدلة', at: 13.3,
+      heading: 'المشهد الثاني – كشف الأدلة',
       lines: [
         { kind: 'direction', text: 'المحقق بيطلع صورة أو موبايل عليه إعلان Fit & Lift.' },
         { kind: 'dialogue', speaker: 'المحقق', text: 'يوم الخميس الساعة 8، شفت إعلان إن Fit & Lift عاملين خصم 20% على الاشتراك بمناسبة Black Friday.' },
@@ -56,7 +56,7 @@ const theInvestigation: Script = {
       ],
     },
     {
-      heading: 'المشهد الثالث – الحكم', at: 29.3,
+      heading: 'المشهد الثالث – الحكم',
       lines: [
         { kind: 'direction', text: 'المحقق يقوم من مكانه بعصبية:' },
         { kind: 'dialogue', speaker: 'المحقق', text: 'يعني قررت تحرم صحابك من خصم 20%؟!' },
@@ -65,10 +65,81 @@ const theInvestigation: Script = {
       ],
     },
     {
-      heading: 'المشهد الأخير', at: 42.1,
+      heading: 'المشهد الأخير',
       lines: [
         { kind: 'direction', text: 'Cut على لقطة للجيم وشخص بيقول:' },
         { kind: 'voice-over', text: '«متبقاش زي صاحبنا.. الحق خصم 20% على اشتراكك في Fit & Lift بمناسبة Black Friday. وابعت لصاحبك اللي دايمًا بيخبي العروض!»' },
+      ],
+    },
+  ],
+};
+
+/** Fit & Lift Toukh, New Year offer. Copied from Shimaa's document, spelling and punctuation included. */
+const procrastinationClinic: Script = {
+  campaign: { en: 'New Year offer, 20% off', ar: 'عرض السنة الجديدة، خصم ٢٠٪' },
+  concept: 'عيادة علاج التأجيل',
+  language: 'ar',
+  scenes: [
+    {
+      heading: 'في أول الفيديو:',
+      lines: [
+        { kind: 'direction', text: 'عيادة علاج التأجيل — على اليافطه قبل ما يخش المكتب' },
+        { kind: 'note', text: 'المريض بيتعامل انوا مدمن ومش طايق نفسوا' },
+      ],
+    },
+    {
+      heading: 'المشهد ١ —',
+      lines: [
+        { kind: 'direction', text: 'المريض بيخش بيجري، بيمسح عرقه، وبيقعد على طرف الكرسي ورجله بتخبط في الأرض.' },
+        { kind: 'dialogue', speaker: 'المريض', text: 'يا دكتور أنا مش ماشي. كل ما أقول هبدأ جيم، أرجع في كلامي.' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'اهدى كده وقولى. آخر مرة نزلت الجيم إمتى؟' },
+        { kind: 'dialogue', speaker: 'المريض', text: '(بيسكت ويبص في الهوا) مش فاكر… بس فاكر إني كنت ناوي.' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'يعني ولا مرة.' },
+        { kind: 'dialogue', speaker: 'المريض', text: 'كنت ناوي بجد يا دكتور.' },
+      ],
+    },
+    {
+      heading: 'المشهد ٢ —',
+      lines: [
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'بتقول هبدأ السبت؟' },
+        { kind: 'dialogue', speaker: 'المريض', text: '(بيتنرفز) كل سبت يا دكتور! السبت بقى بيجيلي في الكابوس.' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'ليه بس؟' },
+        { kind: 'dialogue', speaker: 'المريض', text: 'لأن كل حاجة في الدنيا بتبدأ السبت… وأنا قاعد مستني السبت.' },
+      ],
+    },
+    {
+      heading: 'المشهد ٣ —',
+      lines: [
+        { kind: 'direction', text: 'الدكتور بيفتح ملف وبيقرا.' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'أمال إيه. دي أعراض «متلازمة السبت الجاي»، ومعاها نشاط رياضي خيالي من الدرجة التالتة.' },
+        { kind: 'dialogue', speaker: 'المريض', text: 'يعني أنا في حتة وحشة؟' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'وحشة أوي. إنت وصلت إنك بتتمرن في أحلامك.' },
+        { kind: 'dialogue', speaker: 'المريض', text: '(بيحط إيده على دماغه) حتى وأنا نايم؟!' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'وبتصحى تعبان كمان.' },
+      ],
+    },
+    {
+      heading: 'المشهد ٤ —',
+      lines: [
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'بس أنا عندي الدوا.' },
+        { kind: 'dialogue', speaker: 'المريض', text: 'قول بسرعه انا تعبت.' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'مش دوا. ده مكان.' },
+        { kind: 'dialogue', speaker: 'المريض', text: 'مكان إيه؟' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'جيم اسمه فيت اند ليفت.' },
+        { kind: 'direction', text: '(السكرتيرة بتخبط وبتفتح الباب)' },
+        { kind: 'dialogue', speaker: 'السكرتيرة', text: 'يا دكتور، عرض السنة الجديدة لسه شغال؟' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'أيوه، ٢٠٪. سيبيه معايا' },
+        { kind: 'dialogue', speaker: 'السكرتيرة', text: 'تمام يا دكتور. (بتقفل الباب)' },
+        { kind: 'dialogue', speaker: 'المريض', text: '(بيتعدل ويهدى فجأة) اكتبلي ده بسرعة قبل ما أقول «بعدين».' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: 'أخيرًا… حالة فيها أمل.' },
+      ],
+    },
+    {
+      heading: 'المشهد ٥ —',
+      lines: [
+        { kind: 'direction', text: 'المريض بياخد الورقة وبيطلع، وعند الباب بيبصله.' },
+        { kind: 'dialogue', speaker: 'المريض', text: 'بقولك يا دكتور… حضرتك بتتمرن؟' },
+        { kind: 'dialogue', speaker: 'الدكتور', text: '(بيسكت شوية) … أنا كنت ناوي.' },
       ],
     },
   ],
@@ -79,7 +150,7 @@ export const zeroToOne: Agency = {
     { name: 'Craffle', short: 'Craffle', tint: '#d58d34', page: 'https://www.facebook.com/Crafflebanha', logo: '/images/zero-to-one/craffle.webp',
       posts: [
         {
-          date: '2026-11-29', language: 'ar',
+          id: 'burger', kind: 'post', date: '2026-11-29', language: 'ar',
           source: 'https://www.facebook.com/story.php?story_fbid=1645064014085373&id=100057453707574',
           preview: '/images/zero-to-one/burger.webp',
           title: { en: 'A burger menu in three levels', ar: 'البرجر على تلات مستويات' },
@@ -92,7 +163,7 @@ export const zeroToOne: Agency = {
     { name: 'صيدلية دكتورة / نورهان حلمي', short: 'نورهان حلمي', tint: '#b8649c', page: 'https://www.facebook.com/profile.php?id=61584348549250', logo: '/images/zero-to-one/pharmacy.webp',
       posts: [
         {
-          date: '2026-12-01', language: 'ar',
+          id: 'file', kind: 'post', date: '2026-12-01', language: 'ar',
           source: 'https://www.facebook.com/permalink.php?story_fbid=pfbid0a886uvJ1rJogJF7WBdVKmtBZBndmi9iuoSN5a3WznkGRCgZ8hkjwbmdG2ivfYLiFl&id=61584348549250',
           preview: '/images/zero-to-one/file.webp',
           title: { en: 'The sealed envelope', ar: 'سرّ الظرف المقفول' },
@@ -101,7 +172,7 @@ export const zeroToOne: Agency = {
           caption: "فيه ملف وصلنا النهارده.. ومكتوب عليه ممنوع يتفتح قبل 12/12! 👀\nبس واضح إن فيه حاجة جواه بدأت تظهر قبل معادها..\nتفتكروا إيه الحكاية؟ 🤔",
         },
         {
-          date: '2026-12-02', language: 'ar',
+          id: 'puzzle', kind: 'post', date: '2026-12-02', language: 'ar',
           source: 'https://www.facebook.com/permalink.php?story_fbid=pfbid0KuUfMaHojPLZtzagKyjr1PJvpCLTsedYA3pyTJ9rkVmaziqkAyV8FaJg688dFGcvl&id=61584348549250',
           preview: '/images/zero-to-one/puzzle.webp',
           title: { en: 'The first piece of the puzzle', ar: 'أول قطعة في البازل' },
@@ -110,7 +181,7 @@ export const zeroToOne: Agency = {
           caption: "واضح إن الملف مش فاضي.. 👀\nأول قطعة ظهرت، بس لسه مش قادرين نفهم الصورة كاملة!\nهنفضل نجمع القطع لحد ما الحكاية تكشف نفسها. 🧩",
         },
         {
-          date: '2026-12-03', language: 'ar',
+          id: 'pieces', kind: 'post', date: '2026-12-03', language: 'ar',
           source: 'https://www.facebook.com/permalink.php?story_fbid=pfbid02ADhXJbPrvh3dEJKMtfSGxNd8BXzz9WZybsLF8K5Y2semnZnwziyAx3JJsS2NJMgNl&id=61584348549250',
           preview: '/images/zero-to-one/pieces.webp',
           title: { en: 'The picture takes shape', ar: 'الصورة بتوضح' },
@@ -119,7 +190,7 @@ export const zeroToOne: Agency = {
           caption: "قطعة ورا قطعة.. الصورة بتبدأ توضح.\nبس لسه فيه أجزاء ناقصة، ولسه مش هتكتشفوا دلوقتى! 🤫\nخليك متابع عشان نشوف الحكاية هتوصل لفين.",
         },
         {
-          date: '2026-12-15', language: 'ar',
+          id: 'expiry-date', kind: 'post', date: '2026-12-15', language: 'ar',
           source: 'https://www.facebook.com/61584348549250/posts/122153733015144951/',
           preview: '/images/zero-to-one/expiry-date.webp',
           title: { en: 'The box from last summer', ar: 'علبة من الصيف اللي فات' },
@@ -132,7 +203,7 @@ export const zeroToOne: Agency = {
     { name: 'Lumira Clinic', short: 'Lumira', tint: '#bd8654', page: 'https://www.facebook.com/lumiraclinic', logo: '/images/zero-to-one/lumira.webp',
       posts: [
         {
-          date: '2026-11-30', language: 'ar',
+          id: 'winter', kind: 'post', date: '2026-11-30', language: 'ar',
           source: 'https://www.facebook.com/story.php?story_fbid=122184914450993831&id=61579814931252',
           preview: '/images/zero-to-one/winter.webp',
           title: { en: 'Eczema in winter', ar: 'الإكزيما في عزّ البرد' },
@@ -145,7 +216,7 @@ export const zeroToOne: Agency = {
     { name: 'دكتورة اللحمة د.ورد عيسى', short: 'دكتورة اللحمة', tint: '#c34a38', page: 'https://www.facebook.com/Dr.La7ma', logo: '/images/zero-to-one/la7ma.webp',
       posts: [
         {
-          date: '2026-11-23', language: 'ar',
+          id: 'opening', kind: 'post', date: '2026-11-23', language: 'ar',
           source: 'https://www.facebook.com/story.php?story_fbid=1489389869948617&id=100066328556596',
           preview: '/images/zero-to-one/opening.webp',
           title: { en: 'The doors open again', ar: 'الأبواب بتفتح من جديد' },
@@ -158,7 +229,7 @@ export const zeroToOne: Agency = {
     { name: 'I-Swim Academy', short: 'I-Swim', tint: '#3389cb', page: 'https://www.facebook.com/banhaswimacademy', logo: '/images/zero-to-one/i-swim.webp',
       posts: [
         {
-          date: '2026-12-12', language: 'ar',
+          id: 'first-race', kind: 'post', date: '2026-12-12', language: 'ar',
           source: 'https://www.facebook.com/100063707783155/posts/1840649521401956/',
           preview: '/images/zero-to-one/first-race.webp',
           title: { en: 'What a medal can’t measure', ar: 'مكاسب مش بتتقاس بميدالية' },
@@ -171,18 +242,14 @@ export const zeroToOne: Agency = {
     { name: 'Fit & Lift - طوخ', short: 'Fit & Lift طوخ', family: 'fit-and-lift', tint: '#4b9958', page: 'https://www.facebook.com/profile.php?id=100094435568480', logo: '/images/zero-to-one/fit.webp',
       posts: [
         {
-          date: '2026-11-24', language: 'ar',
-          source: 'https://www.facebook.com/reel/1662789924694385/',
-          preview: '/images/zero-to-one/the-investigation.webp',
-          video: { file: '/videos/zero-to-one/the-investigation.mp4', seconds: 48.8 },
+          id: 'the-investigation', kind: 'script', date: '2026-11-24', language: 'ar',
           title: { en: 'The Investigation', ar: 'التحقيق' },
           note: { en: 'Keeping a discount to yourself becomes a crime. The sentence: everyone finds out.', ar: 'اللي خبّى الخصم عن صحابه بقى متهم، والحكم إن الكل يعرف.' },
-          alt: { en: 'A man in a red hoodie covers his face while a man in a Fit & Lift T-shirt stands over him', ar: 'شاب بهودي أحمر مغطي وشه بإيده، ووراه واحد لابس تيشيرت Fit & Lift' },
           caption: "بلاش طمع و خلي الكل يستفاد معاك بعرض ال Black Friday من Fit and Lift ✅🔥",
           script: theInvestigation,
         },
         {
-          date: '2026-12-07', language: 'ar',
+          id: 'kickboxing', kind: 'post', date: '2026-12-07', language: 'ar',
           source: 'https://www.facebook.com/story.php?story_fbid=1024611367363373&id=100094435568480',
           preview: '/images/zero-to-one/kickboxing.webp',
           title: { en: 'The first kickboxing class', ar: 'أول تمرينة كيك بوكسينج' },
@@ -191,17 +258,13 @@ export const zeroToOne: Agency = {
           caption: "أهو بدل ما تفضلي تقولي يا ريتني كنت أعرف أدافع عن نفسي.. إيه رأيك تتعلمي؟ 👀🥊\nمستنيينك في كلاس الكيك بوكسينج في Fit & Lift طوخ.\nابعتيلنا واعرفي مواعيد التمرين.",
         },
         {
-          date: '2026-12-14', language: 'ar',
-          source: 'https://www.facebook.com/reel/1149817074510438/',
-          preview: '/images/zero-to-one/training-mistakes.webp',
-          video: { file: '/videos/zero-to-one/training-mistakes.mp4', seconds: 62.9 },
+          id: 'training-mistakes', kind: 'caption', date: '2026-12-14', language: 'ar',
           title: { en: 'Small mistakes, big difference', ar: 'غلطات صغيرة بتفرق' },
-          note: { en: 'The caption promises a better session and leaves the mistakes for the Reel to show.', ar: 'الكابشن بيوعد بتمرينة أحسن، وبيسيب الغلطات نفسها للفيديو.' },
-          alt: { en: 'A man squats with a loaded barbell while another man watches', ar: 'واحد بيلعب سكوات بالبار، وواحد تاني واقف جنبه بيتابعه' },
+          note: { en: 'The caption promises a better session without naming the mistakes. Curiosity does the rest.', ar: 'الكابشن بيوعد بتمرينة أحسن ومابيقولش الغلطات إيه، والفضول بيكمّل الباقي.' },
           caption: "غلطات لو خدت بالك منها هتنقل تمرينتك في حتة تانيه خالص 🔥✅",
         },
         {
-          date: '2026-12-17', language: 'ar',
+          id: 'every-other-day', kind: 'reel', date: '2026-12-17', language: 'ar',
           source: 'https://www.facebook.com/reel/4593457870927685/',
           preview: '/images/zero-to-one/every-other-day.webp',
           video: { file: '/videos/zero-to-one/every-other-day.mp4', seconds: 20.7 },
@@ -211,27 +274,26 @@ export const zeroToOne: Agency = {
           caption: "صاحبك اللي بيتمرن يوم و سيبك يوم 😂😂✅",
         },
         {
-          date: '2026-12-20', language: 'ar',
-          source: 'https://www.facebook.com/reel/1894170534911914/',
-          preview: '/images/zero-to-one/busy-machines.webp',
-          video: { file: '/videos/zero-to-one/busy-machines.mp4', seconds: 41.1 },
+          id: 'busy-machines', kind: 'caption', date: '2026-12-20', language: 'ar',
           title: { en: 'Busy machines? Not here', ar: 'الأجهزة زحمة؟ مش هنا' },
           note: { en: 'The first line is a complaint every gym-goer knows. The second turns it around.', ar: 'أول سطر شكوى كل اللي بيتمرن عارفها، والسطر التاني بيقلبها.' },
-          alt: { en: 'People stand around a chest press machine that is already in use', ar: 'ناس واقفة حوالين جهاز صدر عليه حد بيتمرن' },
           caption: "الأجهزه زحمه \nبس مش عندنا 😅✅",
+        },
+        {
+          id: 'procrastination-clinic', kind: 'script', date: '2026-12-22', language: 'ar',
+          title: { en: 'The Procrastination Clinic', ar: 'عيادة علاج التأجيل' },
+          note: { en: 'Putting the gym off until Saturday gets a diagnosis, and the prescription is a place.', ar: 'تأجيل الجيم للسبت الجاي بقى مرض له تشخيص، والروشتة فيها مكان مش دوا.' },
+          caption: "عروض رأس السنة وصلت من فيت اند ليفت الكشف مجانا والروشته عليها خصم💚\nهتشترك ولا هتأجل ؟ 🙄🤔",
+          script: procrastinationClinic,
         },
       ],
     },
     { name: 'FIT & LIFT GYM Quwaysna', short: 'Fit & Lift قويسنا', family: 'fit-and-lift', tint: '#7d9c2f', page: 'https://www.facebook.com/profile.php?id=100090471411581', logo: '/images/zero-to-one/fit.webp',
       posts: [
         {
-          date: '2026-12-22', language: 'ar',
-          source: 'https://www.facebook.com/reel/2151631385715292/',
-          preview: '/images/zero-to-one/el-naddaha.webp',
-          video: { file: '/videos/zero-to-one/el-naddaha.mp4', seconds: 38.1 },
+          id: 'el-naddaha', kind: 'caption', date: '2026-12-22', language: 'ar',
           title: { en: 'El-Naddaha knows your name', ar: 'النداهة عارفة اسمك' },
           note: { en: 'The voice from Egyptian folk tales that calls people by name now has a New Year offer to announce.', ar: 'النداهة اللي في الحكايات بتنادي الناس بأساميهم، والمرة دي بتنادي على عروض رأس السنة.' },
-          alt: { en: 'A man in a white cap and a Fit & Lift T-shirt sits facing two others in a dark, green-lit gym', ar: 'واحد بكاب أبيض وتيشيرت Fit & Lift قاعد قدام اتنين في جيم ضلمة بإضاءة خضرا' },
           caption: "واضح إن النداهة المرة دي مش بتنادي من فراغ! 😂👻\nلو سمعت اسمك بيتقال وإنت معدّي من قدام Fit & Lift، متخافش.. دي فرصتك تلحق عروض رأس السنه قبل ما النداهة تختفي تاني! 👀\nمستني إيه؟ تعالى اشترك قبل ما تنادي عليك بالاسم",
         },
       ],
@@ -241,6 +303,3 @@ export const zeroToOne: Agency = {
     { name: 'كشري هند فرع فاقوس', page: 'https://www.facebook.com/koshry.hend', logo: '/images/zero-to-one/hend.webp' },
   ],
 };
-
-/** The page fragment that opens a publication, taken from its artwork's file name: /work/zero-to-one/#the-investigation */
-export const publicationId = (post: Publication) => post.preview.replace(/^.*\/|\.\w+$/g, '');

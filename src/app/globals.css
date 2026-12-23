@@ -311,7 +311,7 @@ button { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-h
 .proof-brands a:hover { color: var(--accent); }
 .proof-brands a:hover svg { translate: 2px -2px; }
 .proof-brands a:dir(rtl):hover svg { translate: -2px -2px; }
-.proof-counts { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.proof-counts { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; }
 .proof-counts li { padding-inline: 10px; color: var(--muted); font-size: var(--fs-small); line-height: 1.55; text-wrap: balance; }
 .proof-counts li + li { border-inline-start: 1px solid var(--line); }
 .proof-counts strong {
@@ -335,7 +335,11 @@ button { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-h
   .proof-brands { display: grid; justify-content: stretch; gap: 0; }
   .proof-brands a { justify-content: space-between; font-size: 1.25rem; }
   .proof-brands a + a { border-top: 1px solid var(--line); }
-  .proof-counts li { padding-inline: 4px; font-size: var(--fs-label); line-height: 1.6; }
+  /* What can be watched or seen on the first row, what can be read on the second. */
+  .proof-counts { grid-template-columns: repeat(6, 1fr); row-gap: 26px; }
+  .proof-counts li { grid-column: span 2; padding-inline: 4px; font-size: var(--fs-label); line-height: 1.6; }
+  .proof-counts li:nth-child(-n + 2) { grid-column: span 3; }
+  .proof-counts li:nth-child(3) { border-inline-start: 0; }
   .proof-counts strong { font-size: 2.5rem; }
 }
 

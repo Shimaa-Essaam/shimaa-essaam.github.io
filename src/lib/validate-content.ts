@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { publicationId, type Script } from './agencies';
+import type { Script } from './agencies';
 import { legacyProjects, projects, services, videoTitles } from './content';
 import { designImage, designSizes } from './media';
 import { brandPages, matchedSources } from './sources';
@@ -36,14 +36,11 @@ export function validateContent() {
     if (id) claim('facebook/' + id, owner);
   };
 
-  // A script is optional, but one that is present must be complete and its scenes must fall inside the video, in order.
-  const checkScript = (script: Script, seconds: number, owner: string) => {
-    const texts = [script.campaign, script.concept, ...script.scenes.flatMap((scene) => [
+  const checkScript = (script: Script, owner: string) => {
+    const texts = [script.campaign.en, script.campaign.ar, script.concept, ...script.scenes.flatMap((scene) => [
       scene.heading, ...scene.lines.flatMap((line) => (line.kind === 'dialogue' ? [line.speaker, line.text] : [line.text])),
     ])];
     if (!script.scenes.length || script.scenes.some((scene) => !scene.lines.length) || texts.some((text) => !text.trim())) problems.push(`${owner}: incomplete script`);
-    const times = script.scenes.flatMap((scene) => scene.at ?? []);
-    if (times.some((at, i) => at < 0 || at >= seconds || (i > 0 && at <= times[i - 1]))) problems.push(`${owner}: script scene times must ascend within the video`);
   };
 
   if (!fileExists(cvFile)) problems.push(`${cvFile} is missing: run scripts/export-cv.ps1`);
@@ -67,21 +64,32 @@ export function validateContent() {
       for (const brand of brands) {
         if (!brand.posts.length) problems.push(`${brand.name}: use otherAccounts for accounts without posts`);
         for (const post of brand.posts) {
-          const missingText = [post.title, post.note, post.alt].some(text => !text.en.trim() || !text.ar.trim());
-          if (missingText || !post.caption.trim() || !Number.isFinite(Date.parse(post.date))) {
-            problems.push(`${brand.name}: incomplete publication ${post.source}`);
+          const owner = `${brand.name} #${post.id}`;
+          const texts = [post.title, post.note, ...('alt' in post ? [post.alt] : [])];
+          if (texts.some((text) => !text.en.trim() || !text.ar.trim()) || !post.caption.trim() || !Number.isFinite(Date.parse(post.date))) {
+            problems.push(`${owner}: incomplete publication`);
+          }
+          claim(`${project.slug}#${post.id}`, owner);
+          // The same caption twice is the same publication, whatever its kind.
+          claim('caption/' + post.caption.normalize('NFKC').replace(/\s+/g, ' ').trim(), owner);
+          if (post.kind === 'script' || post.kind === 'caption') {
+            // These are read on their own. Everything in the entry reaches the browser, so nothing may point to other media.
+            const { script, ...entry } = post.kind === 'script' ? post : { ...post, script: undefined };
+            if (script) checkScript(script, owner);
+            if (['source', 'preview', 'video', 'alt'].some((key) => key in entry) || /https?:|\/(?:images|videos)\//.test(JSON.stringify(post))) {
+              problems.push(`${owner}: a ${post.kind} cannot carry a link, image or video`);
+            }
+            continue;
           }
           const url = URL.canParse(post.source) ? new URL(post.source) : undefined;
-          const permalink = url && (post.video ? /^\/reel\/\d+\/$/ : /^\/\d+\/posts\/\d+\/?$/).test(url.pathname);
-          const story = !post.video && url?.searchParams.get('id') && url.searchParams.get('story_fbid');
-          if (!facebook.test(post.source) || !(permalink || story)) problems.push(`${brand.name}: invalid publication URL`);
-          else checkSource(post.source, brand.name);
+          const permalink = url && (post.kind === 'reel' ? /^\/reel\/\d+\/$/ : /^\/\d+\/posts\/\d+\/?$/).test(url.pathname);
+          const story = post.kind === 'post' && url?.searchParams.get('id') && url.searchParams.get('story_fbid');
+          if (!facebook.test(post.source) || !(permalink || story)) problems.push(`${owner}: invalid publication URL`);
+          else checkSource(post.source, owner);
           checkSample(post.preview);
-          claim(`${project.slug}#${publicationId(post)}`, brand.name);
-          if (post.video) {
+          if (post.kind === 'reel') {
             checkSample(post.video.file);
-            if (!(post.video.seconds > 0)) problems.push(`${brand.name}: ${post.video.file} needs its length in seconds`);
-            if (post.script) checkScript(post.script, post.video.seconds, brand.name);
+            if (!(post.video.seconds > 0)) problems.push(`${owner}: ${post.video.file} needs its length in seconds`);
           }
         }
       }
@@ -112,7 +120,7 @@ export function validateContent() {
   }
   for (const { sample } of services) {
     const posts = projects.find((item) => item.slug === sample?.slug)?.agency?.brands.flatMap((brand) => brand.posts);
-    if (sample && !posts?.some((post) => publicationId(post) === sample.post)) problems.push(`service sample ${sample.post} is not in ${sample.slug}`);
+    if (sample && !posts?.some((post) => post.id === sample.post)) problems.push(`service sample ${sample.post} is not in ${sample.slug}`);
   }
   for (const [slug, target] of Object.entries(legacyProjects)) {
     const project = projects.find((item) => item.slug === target.slug);

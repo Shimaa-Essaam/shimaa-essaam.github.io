@@ -6,7 +6,7 @@
   padding-top: 16px;
 }
 .story :global(.back-link) { margin: 0 0 12px; }
-.header, .toolbar, .pager, .toolbar a, .original, .sequence {
+.header, .toolbar, .pager, .toolbar a, .original {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -71,8 +71,8 @@
 }
 .paper::before { content:''; position:absolute; inset: 0; background: var(--wash); border:1px solid var(--thread); border-radius: inherit; transform: rotate(-1.25deg); z-index: -2; }
 /* The tilt moves a tall page's corners further, so a page with a Reel or a script turns less. */
-.paper:has([data-reel])::before { transform: rotate(-.8deg); }
-.paper:has([data-script])::before { transform: rotate(-.4deg); }
+.paper:has([data-kind='reel'])::before { transform: rotate(-.8deg); }
+.paper:has([data-kind='script'])::before { transform: rotate(-.3deg); }
 .paper::after { content:''; position:absolute; inset: 0; background:var(--card); border-radius: inherit; border: 1px solid var(--line); box-shadow: 0 12px 30px #200d0f0b; z-index:-1; }
 .toolbar { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .toolbar h2 { font-size: clamp(1.625rem,2.1vw,2.125rem); line-height: 1.25; }
@@ -88,42 +88,56 @@
 .pager strong { color: var(--text); }
 .pager button { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); transition: background .2s, color .2s; }
 .pager button:hover { color: var(--bg); background: var(--ink); }
-.sheet[data-reel] { display: block; }
-.sheet { container-type: inline-size; display: grid; grid-template-columns: minmax(0,1fr) 36%; gap: 6%; align-items: center; padding-top: clamp(24px, 2vw, 36px); }
-.copy { display: flex; flex-direction: column; gap: 16px; }
-.intro h3 { font: italic 400 clamp(1.5rem, 2.1vw, 2.125rem)/1.18 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
-.intro h3:lang(ar) { font-size: clamp(1.25rem, 1.65vw, 1.75rem); font-style: normal; line-height: 1.5; letter-spacing: 0; }
-.intro p { margin-top: 6px; color: var(--muted); font-size: 1rem; line-height: 1.6; text-wrap: balance; }
-.intro p:lang(ar) { line-height: 1.8; }
+/* Every kind of work starts at the same place under the toolbar. Only what follows the title changes. */
+.sheet { container-type: inline-size; padding-top: clamp(20px, 1.8vw, 30px); }
+.sheet[data-kind='post'] { display: grid; grid-template-columns: minmax(0, 1fr) 39%; gap: 6%; align-items: stretch; }
+.copy { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.intro { padding-bottom: 6px; }
+.intro h3 { font: italic 400 clamp(1.75rem, 2.7vw, 2.75rem)/1.12 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
+.intro h3:lang(ar) { font-size: clamp(1.5rem, 2.1vw, 2.125rem); font-style: normal; line-height: 1.45; letter-spacing: 0; }
+.intro p { max-width: 52ch; margin-top: 10px; color: var(--muted); font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
+.intro p:lang(ar) { margin-top: 6px; line-height: 1.85; }
 
-.byline { margin-top: 12px; display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--fs-small); font-weight: 600; }
+.byline { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--fs-small); font-weight: 600; }
 .byline:lang(en) { text-transform: uppercase; letter-spacing: .1em; font-size: .8125rem; }
 .byline::after { content: ''; height: 1px; flex: 1; background: var(--thread); }
 .sheet blockquote { font-size: clamp(1rem, 1.23vw, 1.1875rem); white-space: pre-line; line-height: 1.9; text-wrap: pretty; }
 .sheet blockquote strong { font-weight: 600; color: var(--ink); }
-.original { margin-top: 8px; width: fit-content; min-height: 44px; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--thread); }
+.sheet blockquote[data-short] { font-size: clamp(1.375rem, 4.6cqi, 1.875rem); font-weight: 500; line-height: 1.75; text-wrap: balance; }
+
+/* A caption on its own is the picture, and beside a Reel a short one holds the space next to the video.
+   The opening line is marked with the same highlighter as a part in a script. */
+.sheet:is([data-kind='caption'], [data-kind='reel']) blockquote {
+  padding: clamp(24px, 6cqi, 52px) clamp(20px, 6cqi, 56px) clamp(28px, 6.4cqi, 56px);
+  border-radius: 10px; background: linear-gradient(160deg, var(--wash), color-mix(in srgb, var(--wash) 38%, var(--card)));
+  font-size: clamp(1.125rem, 2.7cqi, 1.3125rem); line-height: 2.05; text-wrap: pretty;
+}
+.sheet:is([data-kind='caption'], [data-kind='reel']) blockquote::before { content: '“'; display: block; height: .56em; color: var(--ink); font: 400 clamp(4.5rem, 13cqi, 7rem)/1 var(--font-serif), Georgia, serif; }
+.sheet[data-kind='caption'] blockquote strong { font-size: clamp(1.5rem, 4.7cqi, 2.25rem); line-height: 1.75; background: linear-gradient(color-mix(in srgb, var(--tint) 38%, transparent) 0 0) no-repeat right 88% / 100% .5em; }
+.sheet[data-kind='caption'] blockquote[data-short] { font-size: clamp(1.625rem, 5.8cqi, 2.75rem); line-height: 1.7; }
+.sheet[data-kind='caption'] blockquote[data-short] strong { font-size: inherit; line-height: inherit; }
+.sheet[data-kind='reel'] .copy { gap: 18px; }
+.sheet[data-kind='reel'] blockquote { flex: 1; align-content: center; padding-inline: clamp(20px, 4cqi, 32px); }
+.sheet[data-kind='reel'] blockquote[data-short] { font-size: clamp(1.5rem, 4.3cqi, 2rem); line-height: 1.8; }
+
+.original { margin-top: auto; width: fit-content; min-height: 44px; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--thread); }
 .original:hover { text-decoration-color: currentColor; }
-.art { min-width: 0; width: min(100%, 288px); justify-self: center; }
+.art { min-width: 0; width: min(100%, 320px); justify-self: end; }
 .print { display: block; width: 100%; cursor: zoom-in; }
 .print img { width: 100%; border: 5px solid var(--card); outline: 1px solid var(--line); box-shadow: 0 6px 18px #2218171a; transition: transform .3s var(--ease); }
 .print span { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: var(--fs-small); font-weight: 500; color: var(--muted); }
 .print:hover img { transform: translateY(-3px); }
 .print:hover span { color: var(--ink); }
-.sequence { margin-top: 16px; justify-content: center; flex-wrap: wrap; gap: 10px; }
-.sequence button { position: relative; width: min(44px, 25% - 8px); border-radius: 4px; overflow: hidden; }
-.sequence:has(:nth-child(5)) button { width: min(44px, 20% - 8px); }
-.sequence img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-/* A play mark tells a Reel from a still post in the same strip. */
-.sequence svg { position: absolute; bottom: 3px; inset-inline-end: 3px; box-sizing: content-box; padding: 3px; border-radius: 50%; color: #fff; background: #1a1516d9; }
+/* Everything written for this brand, in one row that stays put while the sheet below changes. */
+.sequence { display: flex; gap: 10px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+.sequence button { position: relative; flex: 0 1 42px; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; }
+.sequence img { width: 100%; height: 100%; object-fit: cover; }
+/* Writing without a picture is shown as a page. */
+.leaf { display: grid; place-items: center; height: 100%; border: 1px solid var(--thread); border-radius: inherit; color: var(--ink); background: var(--wash); }
+/* A play mark tells a Reel from a still post. */
+.sequence button > svg { position: absolute; bottom: 3px; inset-inline-end: 3px; box-sizing: content-box; padding: 3px; border-radius: 50%; color: #fff; background: #1a1516d9; }
 .sequence button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sequence button:focus-visible { outline: 3px dashed var(--text); outline-offset: 4px; }
-/* Keep a series beside the print when both fit without shrinking it below 200px. */
-@container (min-width: 724px) {
-  .art:has(.sequence) { width: 100%; display: flex; align-items: center; gap: 16px; }
-  .print { min-width: 0; }
-  .sequence { flex: none; flex-direction: column; gap: 14px; margin-top: 0; }
-  .sequence button, .sequence:has(:nth-child(5)) button { width: 44px; }
-}
 .others {
   display: grid;
   grid-template-columns: 32% 1fr;
@@ -226,8 +240,8 @@
   .header > p { max-width: none; margin-top: 10px; font-size: var(--fs-body); }
   .spread { display: block; padding-block: 4px 36px; }
   .paper::before { transform: rotate(-1deg); }
-  .paper:has([data-reel])::before { transform: rotate(-.6deg); }
-  .paper:has([data-script])::before { transform: rotate(-.25deg); }
+  .paper:has([data-kind='reel'])::before { transform: rotate(-.6deg); }
+  .paper:has([data-kind='script'])::before { transform: rotate(-.2deg); }
 }
 @media (min-width: 561px) and (max-width: 1000px) {
   .map { margin-block: 0; display: flex; flex-direction: column; align-items: center; aspect-ratio: auto; background: none; }
@@ -255,7 +269,9 @@
   .root span { width: 97%; }
   .fan { height: 32px; }
   .paper { padding: 20px; scroll-margin-top: calc(var(--header-height) + 16px); }
-  .sheet { display: flex; flex-direction: column; align-items: stretch; gap: 20px; padding-top: 20px; }
+  .sheet { padding-top: 18px; }
+  .sheet[data-kind='post'] { display: flex; flex-direction: column; gap: 22px; }
+  .sequence { gap: 9px; padding-block: 12px; }
   .art { width: min(82%,260px); margin-inline: auto; }
   .toolbar { padding-bottom: 16px; gap: 6px; }
   .toolbar h2, .toolbar h2:has(bdi:dir(rtl)) { font-size: clamp(1rem,4.7vw,1.35rem); }
@@ -263,9 +279,8 @@
   .pager span { font-size: var(--fs-label); }
   .pager { margin-inline-start: auto; gap: 5px; }
   .pager button { width: 44px; height: 44px; }
-  .copy { gap: 10px; }
-  .byline, .original { margin-top: 0; }
-  .intro p { font-size: .9375rem; }
+  .copy { gap: 12px; }
+  .original { margin-top: 0; }
   .meta { font-size: .8125rem; }
 }
 @media (max-width: 560px) {
@@ -291,7 +306,7 @@
   .header h1:lang(en) { margin-top: 0; }
   .map { margin-block: 10px; }
   .paper { padding-block: 22px; }
-  .sheet { padding-top: 22px; }
+  .sheet { padding-top: 20px; }
   .toolbar { padding-bottom: 14px; }
 }
 
@@ -311,6 +326,7 @@
 @keyframes ripple { from { opacity: .7; scale: 1; } to { opacity: 0; scale: 1.45; } }
 @keyframes line-in { from { opacity: 0; translate: calc(var(--turn, 0) * var(--flip, 1) * 14px) 10px; } }
 @keyframes print-in { from { opacity: 0; translate: calc(var(--turn, 0) * var(--flip, 1) * 34px) 10px; rotate: calc(var(--turn, 0) * var(--flip, 1) * 3deg); } }
+@keyframes marker { from { background-size: 0 .5em; } }
 @keyframes count-in { from { opacity: 0; translate: 0 calc(var(--turn, 1) * 6px + 2px); } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -327,6 +343,7 @@
   .copy > :nth-child(3) { animation-delay: 110ms; }
   .copy > :nth-child(4) { animation-delay: 160ms; }
   .print img { animation: print-in .65s var(--ease) backwards; }
+  .sheet[data-kind='caption'] blockquote strong { animation: marker .9s var(--ease) .45s backwards; }
   .pager strong { display: inline-block; animation: count-in .4s var(--ease); }
   .pager button svg { transition: translate .25s var(--ease); }
   .pager button:first-child:hover svg { translate: -2px 0; }

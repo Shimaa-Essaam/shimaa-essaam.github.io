@@ -4,20 +4,29 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Clapperboard, Maximize2, PenLine, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clapperboard, Image as Picture, Maximize2, PenLine, Play, ScrollText } from 'lucide-react';
 import { Readex_Pro } from 'next/font/google';
-import { publicationId, type Agency } from '@/lib/agencies';
+import type { Agency, Post, Publication } from '@/lib/agencies';
 import type { Project, Language } from '@/lib/content';
 import { asset, pick, route } from '@/lib/site';
 import { brandPages } from '@/lib/sources';
 import { useArtworkPreview } from './media-viewer';
 import { KeepNames } from './motion';
 import { ReelSheet } from './reel-sheet';
+import { ScriptSheet } from './script-sheet';
 import styles from './agency-story.module.css';
 
 const arabic = Readex_Pro({ subsets: ['arabic'], preload: false, display: 'swap' });
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const open = <ArrowUpRight size={16} aria-hidden="true" />;
+const kinds = {
+  post: { en: 'Post', ar: 'منشور', Icon: Picture },
+  reel: { en: 'Reel', ar: 'ريل', Icon: Clapperboard },
+  caption: { en: 'Caption', ar: 'كابشن', Icon: PenLine },
+  script: { en: 'Script', ar: 'سكريبت', Icon: ScrollText },
+};
+/** A short caption is set large, so the words fill the space a long one would. */
+const isShort = (post: Publication) => post.caption.length <= 90;
 
 // Keep the targets still when selection changes. Only the ink trace moves.
 // The list runs clockwise from the upper right and ends at the top, where a long label has the most room.
@@ -126,7 +135,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
 
   const hash = useSyncExternalStore(onHash, () => location.hash.slice(1), () => '');
   const [chosen, setIndex] = useState<number | null>(null);
-  const index = chosen ?? Math.max(0, all.findIndex(item => publicationId(item) === hash));
+  const index = chosen ?? Math.max(0, all.findIndex(item => item.id === hash));
   // Which way the reader last turned (1 forward, -1 back), and whether the visitor has turned at all.
   const [turn, setTurn] = useState(0);
   const select = (next: number) => {
@@ -138,7 +147,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
   const post = all[index];
   const [opening, ...body] = post.caption.split('\n');
   const brand = brands.find(item => item.posts.includes(post))!;
-  const kind = (item: typeof post) => (item.video ? t('Reel', 'ريل') : t('Post', 'منشور'));
+  const kind = kinds[post.kind];
   const date = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
   const step = (delta: number) => {
     setTurn(delta);
@@ -146,7 +155,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
   };
 
   /** The print grows into the lightbox where the browser supports view transitions. */
-  function enlarge(event: MouseEvent<HTMLButtonElement>) {
+  function enlarge(event: MouseEvent<HTMLButtonElement>, post: Post) {
     const print = event.currentTarget.querySelector('img');
     const open = (morph: boolean) => showArtwork(post.preview, post.alt[lang], post.source, morph);
     if (!print || !document.startViewTransition || reducedMotion()) return open(false);
@@ -168,29 +177,22 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
     }
   }
 
+  const title = <TypedTitle key={post.id} text={post.title[lang]} animate={turn !== 0} />;
   const intro = (
     <div className={styles.intro}>
-      <TypedTitle text={post.title[lang]} animate={turn !== 0} />
+      {title}
       <p>{post.note[lang]}</p>
     </div>
   );
   const caption = (
-    <blockquote className={post.language === 'ar' ? arabic.className : ''} lang={post.language} dir={post.language === 'ar' ? 'rtl' : 'ltr'} cite={post.source}>
-      <strong><KeepNames text={opening} /></strong>{body.length > 0 && <>{'\n'}<KeepNames text={body.join('\n')} /></>}
-    </blockquote>
+    <>
+      <p className={styles.byline}><PenLine size={17} aria-hidden="true" />{t('My caption', 'الكابشن بتاعي')}</p>
+      <blockquote className={post.language === 'ar' ? arabic.className : ''} lang={post.language} dir={post.language === 'ar' ? 'rtl' : 'ltr'} data-short={isShort(post) ? '' : undefined}>
+        <strong><KeepNames text={opening} /></strong>{body.length > 0 && <>{'\n'}<KeepNames text={body.join('\n')} /></>}
+      </blockquote>
+    </>
   );
-  const original = <a className={styles.original} href={post.source} {...external}>{t('Original on Facebook', 'المنشور على فيسبوك')} {open}</a>;
-  const sequence = brand.posts.length > 1 && (
-    <div className={styles.sequence} role="group" aria-label={t('Posts by this brand', 'منشورات البراند')}>
-      {brand.posts.map((item, i) => (
-        <button key={item.source} aria-pressed={item === post} onClick={() => select(all.indexOf(item))}>
-          <img src={asset(item.preview)} alt="" width="32" height="40" />
-          {item.video && <Play size={11} fill="currentColor" aria-hidden="true" />}
-          <span className="sr-only">{kind(item)} {i + 1}: {item.title[lang]}</span>
-        </button>
-      ))}
-    </div>
-  );
+  const original = 'source' in post && <a className={styles.original} href={post.source} {...external}>{t('Original on Facebook', 'المنشور على فيسبوك')} {open}</a>;
 
   return (
     <article ref={story} className={`container ${styles.story}`}>
@@ -200,7 +202,7 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
       </div>
       <header className={styles.header}>
         <h1 lang="en" dir="ltr">{project.brand.split(' ').slice(0, -1).join(' ')} <em>{project.brand.split(' ').at(-1)}.</em></h1>
-        <p>{t('Choose a brand to read what I wrote beside the posts and Reels as they were published.', 'اختار براند واقرأ اللي كتبته جنب المنشورات والريلز زي ما اتنشرت.')}</p>
+        <p>{t('Choose a brand to read the captions and scripts I wrote for it.', 'اختار براند واقرأ الكابشن والسكريبتات اللي كتبتها.')}</p>
       </header>
 
       <div className={styles.spread} style={{ '--tint': brand.tint } as CSSProperties}>
@@ -231,40 +233,49 @@ export function AgencyStory({ project, agency, lang }: { project: Project; agenc
         </div>
 
         <section ref={reader} id="publication" className={styles.paper} aria-labelledby="brand-name">
-          {all.map(item => <span key={item.source} id={publicationId(item)} className={styles.anchor} />)}
+          {all.map(item => <span key={item.id} id={item.id} className={styles.anchor} />)}
           <div className={styles.toolbar}>
             <div>
               <h2 id="brand-name"><a href={brand.page} {...external} aria-label={`${brand.name} · Facebook`}><bdi dir="auto">{brand.name}</bdi> {open}</a></h2>
               <p className={styles.meta}>
                 <time dateTime={post.date}>{date.format(new Date(post.date))}</time>
-                {post.video && <span><Clapperboard size={14} aria-hidden="true" />{kind(post)}</span>}
+                <span><kind.Icon size={14} aria-hidden="true" />{kind[lang]}</span>
               </p>
             </div>
-            <div className={styles.pager} role="group" aria-label={t('Browse all posts', 'تصفّح كل المنشورات')}>
-              <button onClick={() => step(-1)} aria-label={t('Previous post', 'المنشور السابق')}><ArrowLeft className="flip-rtl" size={18} /></button>
+            <div className={styles.pager} role="group" aria-label={t('Browse all work', 'تصفّح كل الشغل')}>
+              <button onClick={() => step(-1)} aria-label={t('Previous piece', 'القطعة السابقة')}><ArrowLeft className="flip-rtl" size={18} /></button>
               <span dir="ltr"><strong key={index}>{String(index + 1).padStart(2, '0')}</strong> / {String(all.length).padStart(2, '0')}</span>
-              <button onClick={() => step(1)} aria-label={t('Next post', 'المنشور التالي')}><ArrowRight className="flip-rtl" size={18} /></button>
+              <button onClick={() => step(1)} aria-label={t('Next piece', 'القطعة التالية')}><ArrowRight className="flip-rtl" size={18} /></button>
             </div>
           </div>
-          <p className="sr-only" role="status"><bdi>{brand.name}</bdi> · {index + 1} / {all.length} · {kind(post)} · {post.title[lang]} · <bdi lang={post.language}>{post.caption}</bdi></p>
-          <div className={styles.sheet} data-reel={post.video ? '' : undefined} style={{ '--turn': turn } as CSSProperties}>
-            {post.video ? (
-              <ReelSheet key={post.source} post={post} lang={lang} intro={intro} caption={caption} original={original} sequence={sequence} arabic={arabic.className} />
-            ) : (
+          <p className="sr-only" role="status"><bdi>{brand.name}</bdi> · {index + 1} / {all.length} · {kind[lang]} · {post.title[lang]} · <bdi lang={post.language}>{post.caption}</bdi></p>
+          {brand.posts.length > 1 && (
+            <div className={styles.sequence} role="group" aria-label={t('Work for this brand', 'شغل البراند')}>
+              {brand.posts.map((item, i) => {
+                const { Icon, [lang]: label } = kinds[item.kind];
+                return (
+                  <button key={item.id} aria-pressed={item === post} onClick={() => select(all.indexOf(item))}>
+                    {'preview' in item ? <img src={asset(item.preview)} alt="" width="32" height="40" /> : <span className={styles.leaf}><Icon size={17} aria-hidden="true" /></span>}
+                    {item.kind === 'reel' && <Play size={10} fill="currentColor" aria-hidden="true" />}
+                    <span className="sr-only">{label} {i + 1}: {item.title[lang]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div key={post.id} className={styles.sheet} data-kind={post.kind} style={{ '--turn': turn } as CSSProperties}>
+            {post.kind === 'script' && <ScriptSheet post={post} lang={lang} title={title} caption={caption} arabic={arabic.className} />}
+            {post.kind === 'reel' && <ReelSheet post={post} lang={lang} copy={<div className={styles.copy}>{intro}{caption}{original}</div>} />}
+            {post.kind === 'caption' && <div className={styles.copy}>{intro}{caption}</div>}
+            {post.kind === 'post' && (
               <>
-                <div key={post.source} className={styles.copy}>
-                  {intro}
-                  <p className={styles.byline}><PenLine size={17} aria-hidden="true" />{t('My caption', 'الكابشن بتاعي')}</p>
-                  {caption}
-                  {original}
-                </div>
+                <div className={styles.copy}>{intro}{caption}{original}</div>
                 <div className={styles.art}>
-                  <button className={styles.print} onClick={enlarge}
+                  <button className={styles.print} onClick={event => enlarge(event, post)}
                     aria-haspopup="dialog" aria-label={t('Enlarge artwork', 'تكبير الصورة')}>
-                    <img key={post.preview} src={asset(post.preview)} width="600" height="750" alt={post.alt[lang]} />
+                    <img src={asset(post.preview)} width="600" height="750" alt={post.alt[lang]} />
                     <span><Maximize2 size={14} aria-hidden="true" />{t('Enlarge artwork', 'تكبير الصورة')}</span>
                   </button>
-                  {sequence}
                 </div>
               </>
             )}

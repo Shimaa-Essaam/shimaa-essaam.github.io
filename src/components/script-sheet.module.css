@@ -1,0 +1,100 @@
+/* A script to read on its own. Colours (--ink, --thread, --wash, --tint) come from agency-story.module.css. */
+.script { display: grid; gap: clamp(20px, 3cqi, 30px); }
+
+/* The slate --------------------------------------------------------------
+   Dark in every theme, like the frame of a video. The light above it takes the palette's own ink. */
+.slate {
+  --screen: #1a1516;
+  --paper: #fbf3ea;
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 10px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: clamp(24px, 4cqi, 40px);
+  min-height: clamp(240px, 40cqi, 340px); padding: clamp(36px, 6cqi, 52px) clamp(18px, 4cqi, 34px) clamp(16px, 2.6cqi, 24px);
+  color: var(--paper); background: var(--screen);
+}
+.slate::before { content: ''; position: absolute; z-index: -1; inset: 0; background: radial-gradient(ellipse 75% 105% at 50% -8%, color-mix(in srgb, var(--ink) 42%, var(--screen)), transparent); }
+.clap { position: absolute; top: 0; inset-inline: -2%; height: clamp(14px, 2.4cqi, 20px); transform-origin: 0 100%; background: repeating-linear-gradient(115deg, var(--paper) 0 26px, var(--screen) 26px 52px); }
+.name { display: grid; gap: 10px; }
+.slate h3 { font: 400 clamp(2.125rem, 7.4cqi, 3.75rem)/1.08 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
+.slate h3:lang(ar) { font-weight: 600; font-size: clamp(1.75rem, 6.4cqi, 3.125rem); line-height: 1.4; letter-spacing: 0; }
+/* The caret that writes the title. */
+.slate h3 > span[aria-hidden]::after { background: currentColor; }
+.slate .original { justify-self: start; font-size: clamp(1.25rem, 3.4cqi, 1.75rem); font-weight: 500; line-height: 1.6; }
+.premise { max-width: 46ch; color: color-mix(in srgb, var(--paper) 80%, var(--screen)); line-height: 1.7; text-wrap: pretty; }
+.premise:lang(ar) { line-height: 1.9; }
+.slate dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 12px 20px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--paper) 26%, var(--screen)); font-size: var(--fs-small); line-height: 1.5; }
+.slate dt { color: color-mix(in srgb, var(--paper) 72%, var(--screen)); font-size: .8125rem; }
+.slate dd { font-weight: 600; }
+
+/* The scene bar ----------------------------------------------------------- */
+.pages { --bar: 54px; }
+.bar { position: sticky; z-index: 3; top: var(--header-height); display: flex; gap: 6px; height: var(--bar); padding-block: 5px; background: var(--card); border-bottom: 1px solid var(--line); }
+.bar button { position: relative; flex: 1; display: grid; place-items: center; min-width: 0; border-radius: 6px 6px 0 0; color: var(--muted); font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; transition: color .2s, background .2s; }
+.bar button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bar button[aria-current] { color: var(--ink); }
+.bar button::before, .bar button::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 3px; border-radius: 3px; background: var(--thread); }
+.bar button::after { background: var(--ink); transform: scaleX(var(--read, 0)); transform-origin: left; }
+.bar:dir(rtl) button::after { transform-origin: right; }
+
+.cast { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 18px 26px; font-size: var(--fs-small); }
+.cast > span { margin-inline-end: 4px; color: var(--muted); }
+.cast button { min-height: 38px; padding: 4px 16px; border: 1px solid var(--thread); border-radius: 20px; font-weight: 500; transition: background .25s, border-color .25s; }
+.cast button:hover { border-color: var(--ink); }
+.cast button[aria-pressed='true'] { border-color: var(--ink); background: color-mix(in srgb, var(--tint) 34%, transparent); }
+
+/* The page ----------------------------------------------------------------
+   The margin is a thread; ink runs down it as the scene is read. */
+.scenes { display: grid; }
+.scenes li, .caption { scroll-margin-top: calc(var(--bar) + 2px); }
+.scenes li { position: relative; padding-inline-start: clamp(24px, 5cqi, 40px); padding-bottom: clamp(32px, 6cqi, 48px); }
+.scenes li::before, .scenes li::after { content: ''; position: absolute; inset-inline-start: 5px; top: 22px; bottom: -22px; width: 2px; background: var(--thread); }
+.scenes li:last-child::before, .scenes li:last-child::after { bottom: 0; }
+.scenes li::after { background: var(--ink); transform: scaleY(var(--read, 0)); transform-origin: top; }
+/* The dash that ends a heading runs on as a rule. */
+.scenes h4 { position: relative; display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font-size: clamp(1.25rem, 3.5cqi, 1.625rem); font-weight: 700; line-height: 1.7; transition: color .3s; }
+.scenes h4::after { content: ''; flex: 1; height: 1px; background: var(--thread); }
+.scenes h4::before { content: ''; position: absolute; z-index: 1; inset-inline-start: calc(-1 * clamp(24px, 5cqi, 40px)); width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; background: linear-gradient(var(--ink), var(--ink)) no-repeat center / calc(min(1, var(--read, 0) * 1000) * 100%) 100%, var(--card); }
+.scenes li[data-now] h4 { color: var(--ink); }
+
+/* Names in one column and speech in the next, as Egyptian scripts are set. Directions run the full measure. */
+.dialogue { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 0 10px; padding-block: 7px; font-size: clamp(1.0625rem, 2.5cqi, 1.1875rem); line-height: 1.95; transition: color .3s; }
+.dialogue b { color: var(--ink); font-weight: 600; }
+.aside { color: var(--muted); font-size: .92em; }
+.direction, .note { margin-block: 4px 12px; color: var(--muted); font-size: clamp(1rem, 2.3cqi, 1.0625rem); line-height: 1.9; text-wrap: pretty; }
+.note { padding-block: 10px; border-block: 1px dashed var(--thread); }
+.note b { color: var(--ink); font-weight: 600; }
+.voice { margin-top: 10px; padding: 14px 18px 16px; border: 1px solid var(--thread); border-radius: 8px; }
+.voice b { display: block; width: fit-content; margin-bottom: 4px; color: var(--ink); font-size: .8125rem; font-weight: 600; letter-spacing: .04em; }
+.voice p { font-size: clamp(1.0625rem, 2.5cqi, 1.1875rem); font-weight: 500; line-height: 1.95; }
+
+/* An actor's highlighter. It is painted on the inline text, so it runs along each line of the speech. */
+.scenes[data-part] .dialogue:not([data-marked]) { color: var(--muted); }
+.dialogue[data-marked] .speech > span { padding: 3px 7px; margin-inline: -7px; border-radius: 3px; background: linear-gradient(color-mix(in srgb, var(--tint) 34%, transparent) 0 0) no-repeat right / 100% 100%; }
+.scenes[dir='ltr'] .dialogue[data-marked] .speech > span { background-position: left; }
+.dialogue[data-marked] .aside { color: inherit; }
+
+.caption { margin-top: 4px; padding-top: 26px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
+
+@container (max-width: 520px) {
+  .slate dl { grid-template-columns: auto auto; justify-content: start; gap: 10px 32px; }
+  .bar { gap: 4px; }
+  .dialogue { grid-template-columns: 1fr; padding-block: 8px; }
+  .dialogue b { line-height: 1.6; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slate { animation: slate-in .6s var(--ease) backwards; }
+  .clap { animation: clap .7s cubic-bezier(.6, 0, .3, 1) .15s backwards; }
+  .slate::before { animation: light-up 1.2s ease .55s backwards; }
+  .slate dl > * { animation: credit-in .5s var(--ease) backwards .6s; }
+  .slate dl > :nth-child(2) { animation-delay: .68s; }
+  .slate dl > :nth-child(3) { animation-delay: .76s; }
+  .slate dl > :nth-child(4) { animation-delay: .84s; }
+  .pages { animation: credit-in .6s var(--ease) .3s backwards; }
+  .dialogue[data-marked] .speech > span { animation: mark .5s var(--ease); }
+}
+@keyframes slate-in { from { opacity: 0; translate: calc(var(--turn, 0) * var(--flip, 1) * 24px) 8px; } }
+/* The clapper is held open, then shuts. */
+@keyframes clap { from { transform: rotate(-7deg); } 70% { transform: rotate(0); } 82% { transform: rotate(-.7deg); } }
+@keyframes light-up { from { opacity: 0; } }
+@keyframes credit-in { from { opacity: 0; } }
+@keyframes mark { from { background-size: 0 100%; } }

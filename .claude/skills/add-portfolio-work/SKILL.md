@@ -8,13 +8,16 @@ description: Add new designs, carousels, reels, scripts or Facebook posts to the
 Follow `docs/adding-work.md` step by step. It is the source of truth; this skill only adds the rules that
 are easy to forget.
 
-For agency work (Zero to One) follow **Agency work and published captions** and **Reels, scripts and captions** in that guide. Keep original writing and published previews separate from the design gallery. In short:
+For agency work (Zero to One) follow **Agency work and published captions** and **Choose how a piece is shown** in that guide. Keep original writing and published previews separate from the design gallery. In short:
 
-- The video, the script and the caption are three deliverables. Never fill one from another, and never publish a transcript or automatic subtitles as a script.
+- Pick the `kind` first: `post` (caption with artwork), `reel` (caption with a playable video), `caption` (the caption alone) or `script` (the original script with its caption). If the user has not said whether a video should be shown, ask.
+- A `caption` or `script` never carries a source link, poster or video. The data file is public, so put those in `private/` and tell the user where.
+- The video, the script and the caption are different things. Never fill one from another, and never publish a transcript or automatic subtitles as a script.
 - Match a Reel by its ID, page, caption, date and footage. View counts and list order are only hints.
-- Copy scripts word for word, keep them in their original language, and compare the rendered text with the source.
+- Copy scripts word for word, spelling included, keep them in their original language, and compare the rendered text with the source.
 - Credit Shimaa for the script and caption only, unless she confirms filming, acting, design or editing.
-- Test playback and scene buttons in installed Chrome with a server that supports byte ranges. `python -m http.server` does not, so seeking fails there even when the page is correct.
+- Update the counts written in the guide, and check the homepage totals: videos, posts with artwork, scripts, captions, planning files.
+- Test playback in installed Chrome with a server that supports byte ranges. `python -m http.server` does not, so seeking fails there even when the page is correct.
 
 The numbered rules below apply to gallery assets and Creativo or Espacio reels.
 
