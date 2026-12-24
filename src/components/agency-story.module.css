@@ -130,13 +130,17 @@
 .print:hover img { transform: translateY(-3px); }
 .print:hover span { color: var(--ink); }
 /* Everything written for this brand, in one row that stays put while the sheet below changes. */
-.sequence { flex: 1 1 100%; order: 1; display: flex; gap: 9px; }
+.sequence { flex: 1 1 100%; order: 1; display: flex; gap: 9px; min-width: 0; }
 .sequence button { position: relative; flex: 0 1 auto; width: 38px; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; }
 /* Beside the pager, the row leaves the brand name enough room for one line. */
 @media (min-width: 1240px) {
   .toolbar { column-gap: 18px; }
   .sequence { flex: none; order: 0; gap: 7px; margin-inline-start: auto; }
   .sequence button { width: clamp(27px, 2.25vw, 32px); }
+  /* In Arabic, a long name beside five or more pieces can need two lines. They are kept even, and the arrow follows the last word. */
+  .toolbar:lang(ar):has(.sequence button:nth-child(5)) h2:has(bdi:dir(rtl)) { text-wrap: balance; }
+  .toolbar:lang(ar):has(.sequence button:nth-child(5)) h2 a:has(bdi:dir(rtl)) { display: inline; }
+  .toolbar:lang(ar):has(.sequence button:nth-child(5)) h2 bdi:dir(rtl) ~ svg { display: inline; vertical-align: middle; margin-block-end: 4px; margin-inline-start: 1px; }
 }
 .sequence img { width: 100%; height: 100%; object-fit: cover; }
 /* Writing without a picture is shown as a page. */
